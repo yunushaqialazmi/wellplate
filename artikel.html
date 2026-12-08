@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artikel Gizi — WellPlate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lexend:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+</head>
+<body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
+  <div id="navbar"></div>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pt-8">
+    <!-- Banner Header dengan Gradasi Khas WellPlate -->
+    <section
+      aria-labelledby="articles-page-title"
+      class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-6 text-white shadow-lg shadow-primary/15 md:px-8 md:py-7"
+    >
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-xs font-semibold tracking-wide text-white">
+          Edukasi &amp; Referensi Gizi
+        </span>
+        <h1 id="articles-page-title" class="mt-2 font-heading text-2xl font-bold text-white md:text-4xl">
+          Artikel edukasi gizi
+        </h1>
+        <p class="mt-2 text-sm text-white/90">
+          Bacaan ringkas seputar pola makan seimbang, cara memahami BMI, kecukupan air minum, dan aktivitas fisik harian.
+        </p>
+      </div>
+      <div aria-hidden="true" class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+    </section>
+
+    <!-- Pencarian dan Filter Kategori -->
+    <section aria-label="Pencarian dan filter kategori artikel" class="mt-8 rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5">
+      <div class="space-y-4">
+        <div>
+          <label for="article-search" class="mb-1 block font-medium text-ink">Cari artikel</label>
+          <input
+            id="article-search"
+            type="search"
+            placeholder="Ketik kata kunci judul atau topik, misalnya BMI, air, atau sarapan..."
+            class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
+
+        <div>
+          <p class="mb-2 font-medium text-ink">Filter kategori</p>
+          <div id="category-filters" class="flex flex-wrap gap-2" role="group" aria-label="Kategori artikel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slider Horizontal Daftar Artikel -->
+    <section aria-labelledby="articles-list-title" class="mt-10">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="articles-list-title" class="font-heading text-2xl font-semibold text-ink md:text-3xl">
+            Jelajahi artikel
+          </h2>
+          <p id="articles-count" class="mt-1 text-sm text-muted">
+            Geser ke kanan atau kiri untuk membaca setiap kartu artikel.
+          </p>
+        </div>
+
+        <div id="slider-controls" class="flex items-center gap-2">
+          <button
+            type="button"
+            id="slider-prev"
+            aria-label="Geser artikel ke kiri"
+            class="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-40"
+          >
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="slider-next"
+            aria-label="Geser artikel ke kanan"
+            class="grid h-11 w-11 place-items-center rounded-full border border-line bg-white text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-40"
+          >
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="articles-track"
+        tabindex="0"
+        aria-label="Daftar artikel dapat digeser secara horizontal"
+        class="mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth rounded-2xl pb-4 focus:outline-none focus:ring-2 focus:ring-primary/30 motion-reduce:scroll-auto"
+      ></div>
+
+      <div
+        id="articles-empty"
+        aria-live="polite"
+        class="mt-5 hidden rounded-2xl border border-line bg-white p-8 text-center shadow-lg shadow-ink/5"
+      >
+        <p class="font-heading text-xl font-semibold text-ink">Tidak ada artikel yang cocok</p>
+        <p class="mt-2 text-sm text-muted">
+          Coba gunakan kata kunci lain atau pilih kategori Semua untuk menampilkan seluruh artikel.
+        </p>
+        <button
+          type="button"
+          id="reset-filter-btn"
+          class="mt-5 inline-flex min-h-11 items-center rounded-full border border-primary px-6 py-2.5 font-heading text-sm font-semibold text-primary-dark transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30"
+        >
+          Tampilkan semua artikel
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <!-- storage.js wajib dimuat sebelum layout.js agar status login navbar tetap aktif -->
+  <script src="js/storage.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/artikel.js"></script>
+</body>
+</html>

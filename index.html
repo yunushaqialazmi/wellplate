@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WellPlate — Pemeriksaan Gizi Dewasa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lexend:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+  </head>
+
+  <body
+    class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink"
+  >
+    <div id="navbar"></div>
+
+    <main class="flex-1">
+      <!-- Hero Full-Width (Mobile Simetris, Desktop Crop 3/4 Kanan Bawah) -->
+      <section
+        aria-labelledby="hero-title"
+        class="relative w-full overflow-hidden bg-gradient-to-r from-primary to-primary-dark text-white"
+      >
+        <div class="mx-auto max-w-6xl px-5 pt-28 pb-4 md:pt-32 md:pb-16">
+          <!-- Konten Teks & 5 Pintasan -->
+          <div
+            class="relative z-10 text-center md:w-7/12 md:text-left lg:w-3/5"
+          >
+            <h1
+              id="hero-title"
+              class="font-heading text-3xl font-bold leading-tight text-white md:text-5xl"
+            >
+              Cek Kebutuhan Gizimu dengan Cepat dan Tepat
+            </h1>
+            <p class="mt-3 text-base text-white/90 md:text-lg">
+              Hitung indeks massa tubuh, kebutuhan kalori harian, serta asupan
+              air putih sesuai standar WHO Asia-Pasifik &amp; Kemenkes.
+            </p>
+
+            <!-- 5 Menu Pintasan Bulat -->
+            <div
+              class="mt-7 flex flex-wrap justify-center gap-4 sm:grid sm:grid-cols-5 sm:gap-3 md:justify-start"
+            >
+              <!-- 1. Cek BMI -->
+              <a
+                href="kalkulator.html?tab=bmi"
+                class="group flex w-20 flex-col items-center text-center sm:w-auto"
+              >
+                <div
+                  class="rounded-full bg-white/15 p-2 transition group-hover:scale-105 group-hover:bg-white/25"
+                >
+                  <div
+                    class="grid h-12 w-12 place-items-center rounded-full bg-white text-primary shadow-sm"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"
+                      ></path>
+                      <path d="M8 10a4 4 0 0 1 8 0"></path>
+                      <path d="M12 10l2-2"></path>
+                    </svg>
+                  </div>
+                </div>
+                <span
+                  class="mt-2 text-xs font-medium text-white underline-offset-4 group-hover:underline sm:text-sm"
+                >
+                  Cek BMI
+                </span>
+              </a>
+
+              <!-- 2. Hitung Kalori -->
+              <a
+                href="kalkulator.html?tab=kalori"
+                class="group flex w-20 flex-col items-center text-center sm:w-auto"
+              >
+                <div
+                  class="rounded-full bg-white/15 p-2 transition group-hover:scale-105 group-hover:bg-white/25"
+                >
+                  <div
+                    class="grid h-12 w-12 place-items-center rounded-full bg-white text-warn shadow-sm"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 2c2 3 5 5.5 5 9.5a5 5 0 1 1-10 0C7 7.5 10 5 12 2z"
+                      ></path>
+                      <path d="M12 12a2 2 0 0 0-2 2"></path>
+                    </svg>
+                  </div>
+                </div>
+                <span
+                  class="mt-2 text-xs font-medium text-white underline-offset-4 group-hover:underline sm:text-sm"
+                >
+                  Hitung Kalori
+                </span>
+              </a>
+
+              <!-- 3. Kebutuhan Air -->
+              <a
+                href="kalkulator.html?tab=air"
+                class="group flex w-20 flex-col items-center text-center sm:w-auto"
+              >
+                <div
+                  class="rounded-full bg-white/15 p-2 transition group-hover:scale-105 group-hover:bg-white/25"
+                >
+                  <div
+                    class="grid h-12 w-12 place-items-center rounded-full bg-white text-sky-500 shadow-sm"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path
+                        d="M12 3s6 6.8 6 11a6 6 0 1 1-12 0c0-4.2 6-11 6-11z"
+                      ></path>
+                    </svg>
+                  </div>
+                </div>
+                <span
+                  class="mt-2 text-xs font-medium text-white underline-offset-4 group-hover:underline sm:text-sm"
+                >
+                  Kebutuhan Air
+                </span>
+              </a>
+
+              <!-- 4. Panduan Gizi -->
+              <a
+                href="panduan.html"
+                class="group flex w-20 flex-col items-center text-center sm:w-auto"
+              >
+                <div
+                  class="rounded-full bg-white/15 p-2 transition group-hover:scale-105 group-hover:bg-white/25"
+                >
+                  <div
+                    class="grid h-12 w-12 place-items-center rounded-full bg-white text-accent shadow-sm"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <path d="M12 3v9l6 6"></path>
+                      <path d="M12 12H3"></path>
+                    </svg>
+                  </div>
+                </div>
+                <span
+                  class="mt-2 text-xs font-medium text-white underline-offset-4 group-hover:underline sm:text-sm"
+                >
+                  Panduan Gizi
+                </span>
+              </a>
+
+              <!-- 5. Artikel -->
+              <a
+                href="artikel.html"
+                class="group flex w-20 flex-col items-center text-center sm:w-auto"
+              >
+                <div
+                  class="rounded-full bg-white/15 p-2 transition group-hover:scale-105 group-hover:bg-white/25"
+                >
+                  <div
+                    class="grid h-12 w-12 place-items-center rounded-full bg-white text-rose-500 shadow-sm"
+                  >
+                    <svg
+                      class="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                      <path
+                        d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                      ></path>
+                    </svg>
+                  </div>
+                </div>
+                <span
+                  class="mt-2 text-xs font-medium text-white underline-offset-4 group-hover:underline sm:text-sm"
+                >
+                  Artikel Gizi
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gambar Piring -->
+        <div
+          class="pointer-events-none mt-8 flex justify-center md:mt-0 md:absolute md:bottom-0 md:right-0 md:justify-end"
+        >
+          <img
+            src="assets/img/piring.png"
+            alt="Ilustrasi piring gizi seimbang WellPlate"
+            class="-mb-24 w-[270px] max-w-none select-none object-contain drop-shadow-2xl sm:w-[320px] md:mb-0 md:w-[400px] md:translate-x-[22%] md:translate-y-[22%] lg:w-[520px]"
+          />
+        </div>
+      </section>
+
+      <!-- Konten Utama Lainnya -->
+      <div class="mx-auto w-full max-w-6xl px-5">
+        <!-- Cara Kerja 3 Langkah -->
+        <section aria-labelledby="steps-title" class="mt-16">
+          <div class="max-w-2xl">
+            <h2
+              id="steps-title"
+              class="font-heading text-2xl font-semibold text-ink md:text-3xl"
+            >
+              Cara kerja dalam 3 langkah
+            </h2>
+            <p class="mt-2 text-muted">
+              Dirancang agar mudah dipahami dan langsung memberi gambaran
+              kondisi gizimu tanpa proses rumit.
+            </p>
+          </div>
+
+          <div class="mt-6 grid gap-5 md:grid-cols-3">
+            <div
+              class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <div
+                class="grid h-12 w-12 place-items-center rounded-xl bg-primary-light font-heading text-lg font-bold text-primary-dark"
+              >
+                1
+              </div>
+              <h3 class="mt-4 font-heading text-xl font-semibold text-ink">
+                Isi data diri
+              </h3>
+              <p class="mt-2 text-sm text-muted">
+                Masukkan usia, jenis kelamin, tinggi badan, berat badan, dan
+                tingkat aktivitas harianmu.
+              </p>
+            </div>
+
+            <div
+              class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <div
+                class="grid h-12 w-12 place-items-center rounded-xl bg-primary-light font-heading text-lg font-bold text-primary-dark"
+              >
+                2
+              </div>
+              <h3 class="mt-4 font-heading text-xl font-semibold text-ink">
+                Lihat hasil
+              </h3>
+              <p class="mt-2 text-sm text-muted">
+                Baca hasil BMI, target kalori harian, kebutuhan air minum, dan
+                saran gizi singkat sesuai kategori.
+              </p>
+            </div>
+
+            <div
+              class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <div
+                class="grid h-12 w-12 place-items-center rounded-xl bg-primary-light font-heading text-lg font-bold text-primary-dark"
+              >
+                3
+              </div>
+              <h3 class="mt-4 font-heading text-xl font-semibold text-ink">
+                Simpan dan pantau
+              </h3>
+              <p class="mt-2 text-sm text-muted">
+                Masuk lewat menu di atas untuk menyimpan hasil pemeriksaan dan
+                melihat riwayatmu kapan saja.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tiga Artikel Terbaru -->
+        <section aria-labelledby="articles-title" class="mt-16">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="max-w-2xl">
+              <h2
+                id="articles-title"
+                class="font-heading text-2xl font-semibold text-ink md:text-3xl"
+              >
+                Artikel gizi terbaru
+              </h2>
+              <p class="mt-2 text-muted">
+                Bacaan ringkas untuk memahami pola makan seimbang, membaca hasil
+                BMI, dan menjaga hidrasi tubuh.
+              </p>
+            </div>
+            <a
+              href="artikel.html"
+              class="inline-flex min-h-11 items-center rounded-full border border-primary px-6 py-2.5 font-heading font-semibold text-primary-dark transition hover:bg-primary-light"
+            >
+              Semua artikel
+            </a>
+          </div>
+
+          <div id="home-articles" class="mt-6 grid gap-5 md:grid-cols-3"></div>
+        </section>
+
+        <!-- Banner Ajakan -->
+        <section aria-labelledby="cta-title" class="mt-16">
+          <div
+            class="rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent p-8 text-white"
+          >
+            <div
+              class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between"
+            >
+              <div class="max-w-2xl">
+                <h2
+                  id="cta-title"
+                  class="font-heading text-2xl font-semibold text-white md:text-3xl"
+                >
+                  Mulai dari dua angka sederhana
+                </h2>
+                <p class="mt-2 text-white">
+                  Cukup ketahui tinggi dan berat badanmu untuk mendapatkan
+                  gambaran awal status gizi, kebutuhan kalori, dan kecukupan
+                  cairan harian.
+                </p>
+              </div>
+              <div class="shrink-0">
+                <a
+                  href="kalkulator.html"
+                  class="inline-block rounded-full bg-white px-6 py-3 font-heading font-semibold text-primary-dark transition hover:bg-primary-light"
+                >
+                  Mulai cek gizi
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FAQ -->
+        <section aria-labelledby="faq-title" class="mt-16">
+          <div class="max-w-2xl">
+            <h2
+              id="faq-title"
+              class="font-heading text-2xl font-semibold text-ink md:text-3xl"
+            >
+              Pertanyaan yang sering diajukan
+            </h2>
+            <p class="mt-2 text-muted">
+              Jawaban singkat mengenai cara kerja pemeriksaan gizi di WellPlate.
+            </p>
+          </div>
+
+          <div class="mt-6 space-y-4">
+            <details
+              class="group rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <summary
+                class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl font-heading text-xl font-semibold text-ink"
+              >
+                <span>Seberapa akurat hasil perhitungan BMI?</span>
+                <svg
+                  class="h-5 w-5 shrink-0 text-primary transition group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
+              </summary>
+              <p class="mt-3 text-muted">
+                BMI merupakan alat skrining awal yang praktis berdasarkan
+                perbandingan berat badan terhadap kuadrat tinggi badan. Namun,
+                BMI tidak membedakan berat otot dan lemak tubuh, sehingga
+                hasilnya sebaiknya dilihat bersama faktor lain seperti lingkar
+                pinggang dan pola makan.
+              </p>
+            </details>
+
+            <details
+              class="group rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <summary
+                class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl font-heading text-xl font-semibold text-ink"
+              >
+                <span>Mengapa menggunakan standar WHO Asia-Pasifik?</span>
+                <svg
+                  class="h-5 w-5 shrink-0 text-primary transition group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
+              </summary>
+              <p class="mt-3 text-muted">
+                Populasi di kawasan Asia-Pasifik cenderung memiliki proporsi
+                lemak tubuh lebih tinggi pada angka BMI yang lebih rendah
+                dibandingkan populasi global umum. Oleh karena itu, standar WHO
+                Asia-Pasifik menetapkan rentang normal di angka 18,5 sampai
+                22,9.
+              </p>
+            </details>
+
+            <details
+              class="group rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <summary
+                class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl font-heading text-xl font-semibold text-ink"
+              >
+                <span
+                  >Apakah hasil ini dapat menggantikan konsultasi dokter?</span
+                >
+                <svg
+                  class="h-5 w-5 shrink-0 text-primary transition group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
+              </summary>
+              <p class="mt-3 text-muted">
+                Tidak. WellPlate hanya berfungsi sebagai sarana edukasi dan
+                pemantauan mandiri bagi orang dewasa. Jika kamu memiliki kondisi
+                medis tertentu, sedang hamil, atau membutuhkan rencana diet
+                khusus, tetap konsultasikan langsung dengan dokter atau ahli
+                gizi.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <!-- Tentang WellPlate & Formulir Kontak (Pindahan dari tentang.html) -->
+        <section
+          id="tentang"
+          aria-labelledby="about-section-title"
+          class="mt-16"
+        >
+          <div class="max-w-2xl">
+            <h2
+              id="about-section-title"
+              class="font-heading text-2xl font-semibold text-ink md:text-3xl"
+            >
+              Tentang WellPlate &amp; kontak
+            </h2>
+            <p class="mt-2 text-muted">
+              Mengenal tujuan pengembangan WellPlate, acuan rumus pemeriksaan
+              gizi yang digunakan, serta saluran untuk menyampaikan masukan.
+            </p>
+          </div>
+
+          <div class="mt-6 grid items-start gap-6 md:grid-cols-2">
+            <!-- Kolom Kiri: Tujuan, Sumber Rumus, dan Disclaimer -->
+            <div class="space-y-5">
+              <article
+                class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+              >
+                <div
+                  class="mb-4 overflow-hidden rounded-xl border border-line bg-white p-2"
+                >
+                  <img
+                    src="assets/img/tentang-tujuan.jpg"
+                    alt="Ilustrasi misi edukasi gizi dan pemeriksaan WellPlate"
+                    class="max-h-60 w-full object-contain"
+                  />
+                </div>
+                <h3
+                  class="font-heading text-xl font-semibold text-ink md:text-2xl"
+                >
+                  Tujuan website
+                </h3>
+                <p class="mt-3 text-muted">
+                  <strong class="font-semibold text-ink">WellPlate</strong> (<em
+                    >Know Your Body, Fuel It Right</em
+                  >) adalah aplikasi web pemeriksaan gizi mandiri untuk orang
+                  dewasa berusia 18 tahun ke atas. Website ini dirancang agar
+                  pengguna dapat memperkirakan status indeks massa tubuh (BMI),
+                  kebutuhan energi harian, kecukupan air minum, serta memahami
+                  panduan porsi makan seimbang secara sederhana dan mudah
+                  diakses.
+                </p>
+              </article>
+
+              <article
+                class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+              >
+                <h3
+                  class="font-heading text-xl font-semibold text-ink md:text-2xl"
+                >
+                  Sumber rumus &amp; acuan
+                </h3>
+                <ul class="mt-4 space-y-3 text-sm text-muted">
+                  <li class="rounded-2xl border border-line bg-surface p-4">
+                    <h4 class="font-heading text-lg font-semibold text-ink">
+                      Standar WHO Asia-Pasifik (BMI)
+                    </h4>
+                    <p class="mt-1">
+                      Indeks Massa Tubuh dihitung dari berat badan (kg) dibagi
+                      kuadrat tinggi badan (m), dengan batas klasifikasi: Kurus
+                      (&lt; 18,5), Normal (18,5–22,9), Berat badan lebih
+                      (23–24,9), dan Obesitas (&ge; 25).
+                    </p>
+                  </li>
+                  <li class="rounded-2xl border border-line bg-surface p-4">
+                    <h4 class="font-heading text-lg font-semibold text-ink">
+                      Persamaan Mifflin-St Jeor (BMR &amp; TDEE)
+                    </h4>
+                    <p class="mt-1">
+                      Kebutuhan energi basal (BMR) dihitung menggunakan
+                      persamaan Mifflin-St Jeor lalu dikalikan faktor tingkat
+                      aktivitas (1,2; 1,375; 1,55; atau 1,725) untuk memperoleh
+                      perkiraan kalori harian (TDEE).
+                    </p>
+                  </li>
+                  <li class="rounded-2xl border border-line bg-surface p-4">
+                    <h4 class="font-heading text-lg font-semibold text-ink">
+                      Kebutuhan air &amp; Isi Piringku
+                    </h4>
+                    <p class="mt-1">
+                      Anjuran cairan harian menggunakan dasar 30 ml per kg berat
+                      badan ditambah 500 ml untuk aktivitas fisik sedang hingga
+                      sangat aktif, sedangkan panduan porsi makan mengacu pada
+                      Isi Piringku dari Kemenkes RI.
+                    </p>
+                  </li>
+                </ul>
+              </article>
+            </div>
+
+            <!-- Kolom Kanan: Formulir Kontak -->
+            <div
+              class="rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5"
+            >
+              <h3
+                class="font-heading text-xl font-semibold text-ink md:text-2xl"
+              >
+                Formulir kontak
+              </h3>
+              <p class="mt-2 text-sm text-muted">
+                Punya pertanyaan atau masukan untuk pengembangan WellPlate?
+                Tulis pesanmu di bawah ini.
+              </p>
+
+              <form id="contact-form" novalidate class="mt-6 space-y-4">
+                <div>
+                  <label
+                    for="contact-name"
+                    class="mb-1 block font-medium text-ink"
+                    >Nama</label
+                  >
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    autocomplete="name"
+                    placeholder="Masukkan nama lengkapmu"
+                    class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <p
+                    id="error-contact-name"
+                    class="mt-1 hidden text-sm text-danger"
+                  ></p>
+                </div>
+
+                <div>
+                  <label
+                    for="contact-email"
+                    class="mb-1 block font-medium text-ink"
+                    >Email</label
+                  >
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="Contoh: nama@email.com"
+                    class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
+                  <p
+                    id="error-contact-email"
+                    class="mt-1 hidden text-sm text-danger"
+                  ></p>
+                </div>
+
+                <div>
+                  <label
+                    for="contact-message"
+                    class="mb-1 block font-medium text-ink"
+                    >Pesan</label
+                  >
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="5"
+                    placeholder="Tulis pertanyaan atau saranmu (minimal 10 karakter)"
+                    class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  ></textarea>
+                  <p
+                    id="error-contact-message"
+                    class="mt-1 hidden text-sm text-danger"
+                  ></p>
+                </div>
+
+                <div class="pt-2">
+                  <button
+                    type="submit"
+                    class="inline-block w-full rounded-xl bg-primary px-6 py-3 font-heading font-semibold text-white shadow-md shadow-primary/25 transition hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    Kirim pesan
+                  </button>
+                </div>
+              </form>
+
+              <div
+                id="contact-success"
+                role="status"
+                aria-live="polite"
+                class="mt-5 hidden rounded-2xl border border-line bg-primary-light p-4 text-sm text-ink"
+              >
+                <p id="contact-success-text" class="font-medium"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <div id="footer"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/data.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // 1. Render 3 Artikel Terbaru di Beranda
+        const container = document.getElementById("home-articles");
+        const articles = Array.isArray(window.WELLPLATE_ARTICLES)
+          ? window.WELLPLATE_ARTICLES.slice(0, 3)
+          : [];
+
+        if (container) {
+          container.innerHTML = articles
+            .map((article) => {
+              const mediaHtml = article.image
+                ? `<div class="mb-4 h-40 overflow-hidden rounded-xl border border-line bg-surface">
+                     <img src="${article.image}" alt="${article.imageAlt || article.title}" class="h-full w-full object-cover" />
+                   </div>`
+                : `<div class="mb-4 flex h-40 flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-primary-light p-4 text-center">
+                     <p class="text-xs font-semibold text-primary-dark">Ruang ilustrasi artikel</p>
+                     <p class="mt-0.5 text-xs text-muted">${article.imageHint || "assets/img/"}</p>
+                   </div>`;
+
+              return `
+                <article class="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5">
+                  <div>
+                    ${mediaHtml}
+                    <span class="inline-block rounded-full bg-gradient-to-r from-primary via-primary-dark to-accent px-3.5 py-1 text-xs font-semibold tracking-wide text-white shadow-xs">
+                      ${article.category}
+                    </span>
+                    <h3 class="mt-4 font-heading text-xl font-semibold text-ink">${article.title}</h3>
+                    <p class="mt-2 text-sm text-muted">${article.summary}</p>
+                  </div>
+                  <div class="mt-5">
+                    <a href="artikel.html?id=${encodeURIComponent(article.id)}" class="inline-flex min-h-11 items-center font-heading font-semibold text-primary-dark hover:underline">
+                      Baca di halaman artikel &rarr;
+                    </a>
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+        }
+
+        // 2. Validasi Formulir Kontak
+        const form = document.getElementById("contact-form");
+        const nameInput = document.getElementById("contact-name");
+        const emailInput = document.getElementById("contact-email");
+        const messageInput = document.getElementById("contact-message");
+
+        const nameError = document.getElementById("error-contact-name");
+        const emailError = document.getElementById("error-contact-email");
+        const messageError = document.getElementById("error-contact-message");
+
+        const successBox = document.getElementById("contact-success");
+        const successText = document.getElementById("contact-success-text");
+
+        const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        function setFieldError(inputEl, errorEl, message) {
+          if (!inputEl || !errorEl) return;
+          if (message) {
+            errorEl.textContent = message;
+            errorEl.classList.remove("hidden");
+            inputEl.setAttribute("aria-invalid", "true");
+          } else {
+            errorEl.textContent = "";
+            errorEl.classList.add("hidden");
+            inputEl.removeAttribute("aria-invalid");
+          }
+        }
+
+        function validateContactForm() {
+          const name = nameInput.value.trim();
+          const email = emailInput.value.trim();
+          const message = messageInput.value.trim();
+
+          let nameMsg = "";
+          if (!name) {
+            nameMsg = "Nama wajib diisi.";
+          } else if (name.length < 2) {
+            nameMsg = "Nama minimal terdiri dari 2 karakter.";
+          }
+
+          let emailMsg = "";
+          if (!email) {
+            emailMsg = "Email wajib diisi.";
+          } else if (!EMAIL_PATTERN.test(email)) {
+            emailMsg = "Format email tidak valid. Contoh: nama@email.com";
+          }
+
+          let messageMsg = "";
+          if (!message) {
+            messageMsg = "Pesan wajib diisi.";
+          } else if (message.length < 10) {
+            messageMsg = "Pesan harus berisi minimal 10 karakter.";
+          }
+
+          setFieldError(nameInput, nameError, nameMsg);
+          setFieldError(emailInput, emailError, emailMsg);
+          setFieldError(messageInput, messageError, messageMsg);
+
+          if (nameMsg || emailMsg || messageMsg) {
+            return null;
+          }
+          return { name, email, message };
+        }
+
+        if (form) {
+          [
+            [nameInput, nameError],
+            [emailInput, emailError],
+            [messageInput, messageError],
+          ].forEach(([inputEl, errorEl]) => {
+            inputEl.addEventListener("input", () => {
+              setFieldError(inputEl, errorEl, "");
+              successBox.classList.add("hidden");
+            });
+          });
+
+          form.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const data = validateContactForm();
+            if (!data) {
+              successBox.classList.add("hidden");
+              return;
+            }
+
+            successText.textContent = `Terima kasih, ${data.name}. Pesanmu sudah berhasil divalidasi dan siap ditindaklanjuti (simulasi tahap awal, belum dikirim ke server).`;
+            successBox.classList.remove("hidden");
+            form.reset();
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
