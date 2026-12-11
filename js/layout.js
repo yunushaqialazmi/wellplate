@@ -21,7 +21,7 @@
     return window.WellPlateStorage?.getUser?.() || null;
   }
 
-  // tentukan apakah navbar perlu tampilan solid (putih) atau transparan
+  // navbar perlu tampilan solid (putih) atau transparan
   function isSolid(page) {
     return page !== 'index.html' || window.scrollY > 20;
   }
