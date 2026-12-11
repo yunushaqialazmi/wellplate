@@ -1,5 +1,4 @@
-// Komponen navbar (fixed + transisi scroll), footer, modal login, dan animasi scroll WellPlate
-(function initLayout() {
+(() => {
   const NAV_ITEMS = [
     { label: 'Beranda', href: 'index.html' },
     { label: 'Kalkulator', href: 'kalkulator.html' },
@@ -8,36 +7,33 @@
     { label: 'Riwayat', href: 'riwayat.html' },
   ];
 
-  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-  function getCurrentPage() {
-    const fileName = window.location.pathname.split('/').pop();
-    return fileName && fileName.endsWith('.html') ? fileName : 'index.html';
+  function currentPage() {
+    const file = window.location.pathname.split('/').pop();
+    return file && file.endsWith('.html') ? file : 'index.html';
   }
 
-  function getActiveUser() {
-    const storage = window.WellPlateStorage;
-    return storage && typeof storage.getUser === 'function' ? storage.getUser() : null;
+  function getUser() {
+    return window.WellPlateStorage?.getUser?.() || null;
   }
 
-  function isSolidNavbar(activePage) {
-    // Di halaman selain Beranda, navbar selalu putih agar teks tetap terbaca.
-    // Di Beranda, navbar berubah putih saat halaman di-scroll lebih dari 20px.
-    return activePage !== 'index.html' || window.scrollY > 20;
+  function isSolid(page) {
+    return page !== 'index.html' || window.scrollY > 20;
   }
 
-  function renderNavbar(container, activePage) {
+  function buildNavbar(container, page) {
     const desktopLinks = NAV_ITEMS.map((item) => {
-      const isActive = item.href === activePage;
-      return `<a href="${item.href}" data-nav-link data-active="${isActive}" class="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition lg:text-base">${item.label}</a>`;
+      const active = item.href === page;
+      return `<a href="${item.href}" data-nav-link data-active="${active}" class="inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition lg:text-base">${item.label}</a>`;
     }).join('');
 
     const mobileLinks = NAV_ITEMS.map((item) => {
-      const isActive = item.href === activePage;
-      const stateClass = isActive
+      const active = item.href === page;
+      const cls = active
         ? 'bg-primary-light text-primary-dark font-semibold'
         : 'text-ink hover:bg-primary-light hover:text-primary-dark';
-      return `<a href="${item.href}" class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-medium transition ${stateClass}">${item.label}</a>`;
+      return `<a href="${item.href}" class="flex min-h-11 items-center rounded-xl px-4 py-2.5 font-medium transition ${cls}">${item.label}</a>`;
     }).join('');
 
     container.innerHTML = `
@@ -77,22 +73,21 @@
       </header>
     `;
 
-    // Toggle menu HP
     const toggleBtn = container.querySelector('#nav-toggle');
     const mobileMenu = container.querySelector('#mobile-menu');
     const iconOpen = container.querySelector('#nav-icon-open');
     const iconClose = container.querySelector('#nav-icon-close');
 
     toggleBtn?.addEventListener('click', () => {
-      const isOpen = !mobileMenu.classList.contains('hidden');
-      mobileMenu.classList.toggle('hidden', isOpen);
-      iconOpen.classList.toggle('hidden', !isOpen);
-      iconClose.classList.toggle('hidden', isOpen);
+      const open = !mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', open);
+      iconOpen.classList.toggle('hidden', !open);
+      iconClose.classList.toggle('hidden', open);
     });
   }
 
-  function renderAuthButtons(activePage) {
-    const user = getActiveUser();
+  function updateAuthUI(page) {
+    const user = getUser();
     const desktopSlot = document.getElementById('nav-auth-desktop');
     const mobileSlot = document.getElementById('nav-auth-mobile');
     if (!desktopSlot || !mobileSlot) return;
@@ -143,23 +138,22 @@
     }
 
     document.querySelectorAll('[data-action="open-login"]').forEach((btn) => {
-      btn.addEventListener('click', () => toggleAuthModal(true));
+      btn.addEventListener('click', () => toggleModal(true));
     });
 
     document.querySelectorAll('[data-action="logout"]').forEach((btn) => {
       btn.addEventListener('click', () => {
         window.WellPlateStorage?.logoutUser?.();
-        renderAuthButtons(activePage);
-        updateNavbarStyle(activePage);
+        updateAuthUI(page);
         window.dispatchEvent(new Event('wellplate:authchange'));
       });
     });
 
-    updateNavbarStyle(activePage);
+    styleNavbar(page);
   }
 
-  function updateNavbarStyle(activePage) {
-    const solid = isSolidNavbar(activePage);
+  function styleNavbar(page) {
+    const solid = isSolid(page);
     const header = document.getElementById('main-header');
     const brandText = document.getElementById('nav-brand-text');
     const toggleBtn = document.getElementById('nav-toggle');
@@ -170,44 +164,39 @@
 
     if (!header) return;
 
-    // 1. Latar & Border Header
     header.className = solid
       ? 'fixed inset-x-0 top-0 z-30 border-b border-line bg-white shadow-sm transition-all duration-300'
       : 'fixed inset-x-0 top-0 z-30 border-b border-transparent bg-transparent transition-all duration-300';
 
-    // 2. Warna Teks Brand
     if (brandText) {
       brandText.className = solid
         ? 'text-primary-dark transition-colors duration-300'
         : 'text-white transition-colors duration-300';
     }
 
-    // 3. Warna Link Menu Desktop
     document.querySelectorAll('[data-nav-link]').forEach((link) => {
-      const isActive = link.dataset.active === 'true';
+      const active = link.dataset.active === 'true';
       if (solid) {
         link.className = `inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition lg:text-base ${
-          isActive
+          active
             ? 'bg-primary-light font-semibold text-primary-dark'
             : 'text-ink hover:bg-primary-light hover:text-primary-dark'
         }`;
       } else {
         link.className = `inline-flex min-h-10 items-center whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium transition lg:text-base ${
-          isActive
+          active
             ? 'bg-white/20 font-semibold text-white'
             : 'text-white/90 hover:bg-white/15 hover:text-white'
         }`;
       }
     });
 
-    // 4. Warna Tombol Masuk / Daftar
     if (loginBtn) {
       loginBtn.className = solid
         ? 'inline-flex min-h-10 items-center whitespace-nowrap rounded-xl bg-primary px-5 py-2 font-heading text-sm font-semibold text-white shadow-sm transition hover:bg-primary-dark'
         : 'inline-flex min-h-10 items-center whitespace-nowrap rounded-xl bg-white px-5 py-2 font-heading text-sm font-semibold text-primary-dark shadow-sm transition hover:bg-primary-light';
     }
 
-    // 5. Warna & Ukuran Badge User + Tombol Keluar (jika sudah login)
     if (userBadge) {
       userBadge.className = solid
         ? 'inline-flex h-11 items-center gap-2.5 rounded-full bg-primary-light pl-1.5 pr-5 font-heading text-sm font-bold text-primary-dark transition'
@@ -224,7 +213,6 @@
         : 'inline-flex h-11 items-center justify-center rounded-full bg-black/15 px-6 font-heading text-sm font-bold text-white transition hover:bg-black/25';
     }
 
-    // 6. Warna Tombol Hamburger Mobile
     if (toggleBtn) {
       toggleBtn.className = solid
         ? 'grid h-11 w-11 place-items-center rounded-xl border border-line bg-white text-ink transition hover:bg-primary-light md:hidden'
@@ -232,11 +220,11 @@
     }
   }
 
-  function renderAuthModal(activePage) {
+  function buildModal(page) {
     if (document.getElementById('auth-modal')) return;
 
-    const modalWrapper = document.createElement('div');
-    modalWrapper.innerHTML = `
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = `
       <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 p-4 backdrop-blur-xs">
         <div class="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-xl">
           <div class="flex items-start justify-between gap-4">
@@ -276,7 +264,7 @@
         </div>
       </div>
     `;
-    document.body.appendChild(modalWrapper.firstElementChild);
+    document.body.appendChild(wrapper.firstElementChild);
 
     const modal = document.getElementById('auth-modal');
     const form = document.getElementById('nav-login-form');
@@ -285,7 +273,7 @@
     const nameErr = document.getElementById('error-nav-name');
     const emailErr = document.getElementById('error-nav-email');
 
-    const closeModal = () => toggleAuthModal(false);
+    const closeModal = () => toggleModal(false);
 
     document.getElementById('auth-modal-close')?.addEventListener('click', closeModal);
     document.getElementById('auth-modal-cancel')?.addEventListener('click', closeModal);
@@ -298,17 +286,17 @@
 
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const rawName = nameInput.value.trim();
-      const rawEmail = emailInput.value.trim();
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
 
-      const nameMsg = !rawName
+      const nameMsg = !name
         ? 'Nama lengkap wajib diisi.'
-        : rawName.length < 2
+        : name.length < 2
           ? 'Nama minimal 2 karakter.'
           : '';
-      const emailMsg = !rawEmail
+      const emailMsg = !email
         ? 'Email wajib diisi.'
-        : !EMAIL_PATTERN.test(rawEmail)
+        : !EMAIL_REGEX.test(email)
           ? 'Format email tidak valid.'
           : '';
 
@@ -320,43 +308,33 @@
       if (nameMsg || emailMsg) return;
 
       if (window.WellPlateStorage?.saveUser) {
-        window.WellPlateStorage.saveUser({ name: rawName, email: rawEmail });
+        window.WellPlateStorage.saveUser({ name, email });
         form.reset();
         closeModal();
-        renderAuthButtons(activePage);
+        updateAuthUI(page);
         window.dispatchEvent(new Event('wellplate:authchange'));
       }
     });
   }
 
-  function toggleAuthModal(open) {
+  function toggleModal(open) {
     const modal = document.getElementById('auth-modal');
     if (!modal) return;
     modal.classList.toggle('hidden', !open);
     modal.classList.toggle('flex', open);
-    if (open) {
-      document.getElementById('nav-login-name')?.focus();
-    }
+    if (open) document.getElementById('nav-login-name')?.focus();
   }
 
-  function renderFooter(container) {
+  function buildFooter(container) {
     container.innerHTML = `
       <footer class="mt-24 overflow-x-clip text-white">
-        <!-- Strip Atas (Biru Lebih Gelap + Slot Ilustrasi) -->
         <div class="bg-primary-dark">
           <div class="mx-auto flex max-w-6xl flex-col items-center gap-6 px-5 pt-8 md:flex-row md:items-center md:justify-between md:pt-0">
-            
-            <!-- 1. Ilustrasi Tangan + Lingkaran Latar (Tengah bawah di HP, kiri menyembul di desktop) -->
             <div class="relative order-last shrink-0 self-center md:order-first md:self-end">
-              <!-- Lingkaran Latar (Terpotong Rapi di Batas Bawah Strip) -->
-              <div
-                aria-hidden="true"
-                class="pointer-events-none absolute -inset-x-8 bottom-0 flex h-28 items-end justify-center overflow-hidden md:h-[120px]"
-              >
+              <div class="pointer-events-none absolute -inset-x-8 bottom-0 flex h-28 items-end justify-center overflow-hidden md:h-[120px]">
                 <div class="h-40 w-40 translate-y-[40%] rounded-full bg-white/15 md:h-48 md:w-48 md:translate-y-[42%]"></div>
               </div>
 
-              <!-- Gambar Tangan + HP -->
               <img
                 src="assets/img/tangan.png"
                 alt="Ilustrasi WellPlate"
@@ -364,7 +342,6 @@
                 class="relative z-10 h-36 w-auto select-none object-contain drop-shadow-xl md:-mt-14 md:h-44"
               />
 
-              <!-- Placeholder Cadangan -->
               <div class="relative z-10 hidden flex h-36 w-32 flex-col items-center justify-center rounded-t-2xl border-2 border-b-0 border-dashed border-white/40 bg-white/10 p-3 text-center backdrop-blur-xs md:-mt-12 md:h-40 md:w-36">
                 <svg class="h-7 w-7 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="4" width="18" height="16" rx="2"></rect>
@@ -376,7 +353,6 @@
               </div>
             </div>
 
-            <!-- 2. Teks Ajakan -->
             <div class="flex-1 text-center md:py-6 md:text-left">
               <h2 class="font-heading text-xl font-bold leading-snug text-white md:text-2xl">
                 Cek &amp; Pantau Gizi Harianmu di WellPlate!
@@ -386,7 +362,6 @@
               </p>
             </div>
 
-            <!-- 3. Tombol Pintasan Utama -->
             <div class="flex shrink-0 flex-wrap justify-center gap-3 md:py-6">
               <a
                 href="kalkulator.html"
@@ -405,16 +380,12 @@
                 <span>Panduan Piring</span>
               </a>
             </div>
-
           </div>
         </div>
 
-        <!-- Badan Utama Footer (3 Kolom + Copyright) -->
         <div class="bg-primary">
           <div class="mx-auto max-w-6xl px-5 py-12">
             <div class="grid gap-10 sm:grid-cols-2 md:grid-cols-3">
-              
-              <!-- Kolom 1: Menu WellPlate -->
               <div>
                 <h3 class="font-heading text-lg font-bold text-white">WellPlate</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-white/90">
@@ -427,7 +398,6 @@
                 </ul>
               </div>
 
-              <!-- Kolom 2: Alat Pemeriksaan -->
               <div>
                 <h3 class="font-heading text-lg font-bold text-white">Alat Pemeriksaan</h3>
                 <ul class="mt-4 space-y-2.5 text-sm text-white/90">
@@ -438,11 +408,9 @@
                 </ul>
               </div>
 
-              <!-- Kolom 3: Media Sosial & Disclaimer -->
               <div>
                 <h3 class="font-heading text-lg font-bold text-white">Media Sosial</h3>
                 <div class="mt-4 flex items-center gap-3">
-                  <!-- Instagram -->
                   <a href="#" aria-label="Instagram WellPlate" class="grid h-10 w-10 place-items-center rounded-full bg-white text-primary shadow-sm transition hover:scale-105 hover:bg-primary-light">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <rect x="2" y="2" width="20" height="20" rx="5"></rect>
@@ -450,20 +418,17 @@
                       <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
                     </svg>
                   </a>
-                  <!-- X / Twitter -->
                   <a href="#" aria-label="X WellPlate" class="grid h-10 w-10 place-items-center rounded-full bg-white text-primary shadow-sm transition hover:scale-105 hover:bg-primary-light">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
                     </svg>
                   </a>
-                  <!-- YouTube -->
                   <a href="#" aria-label="YouTube WellPlate" class="grid h-10 w-10 place-items-center rounded-full bg-white text-primary shadow-sm transition hover:scale-105 hover:bg-primary-light">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
                       <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
                     </svg>
                   </a>
-                  <!-- LinkedIn -->
                   <a href="#" aria-label="LinkedIn WellPlate" class="grid h-10 w-10 place-items-center rounded-full bg-white text-primary shadow-sm transition hover:scale-105 hover:bg-primary-light">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
@@ -481,10 +446,8 @@
                   </p>
                 </div>
               </div>
-
             </div>
 
-            <!-- Baris Copyright Bawah -->
             <div class="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/15 pt-6 text-xs text-white/85 sm:flex-row">
               <p>Hak Cipta &copy; 2026 WellPlate. Seluruh hak cipta dilindungi.</p>
               <p>Pemeriksaan gizi praktis untuk dewasa (18+ tahun)</p>
@@ -495,7 +458,7 @@
     `;
   }
 
-  function initScrollReveal() {
+  function setupReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     if (!document.getElementById('wellplate-reveal-style')) {
@@ -526,27 +489,21 @@
           }
         });
       },
-      {
-        threshold: 0.05,
-        rootMargin: '0px 0px -24px 0px',
-      }
+      { threshold: 0.05, rootMargin: '0px 0px -24px 0px' }
     );
 
-    function registerTargets() {
+    function observeItems() {
       const main = document.querySelector('main');
       if (!main) return;
 
-      const sections = Array.from(main.querySelectorAll('section'));
-      sections.forEach((sec, index) => {
-        if (index === 0 && getCurrentPage() === 'index.html') return;
+      main.querySelectorAll('section').forEach((sec, index) => {
+        if (index === 0 && currentPage() === 'index.html') return;
         if (sec.dataset.noReveal !== undefined || sec.classList.contains('wp-reveal')) return;
-
         sec.classList.add('wp-reveal');
         observer.observe(sec);
       });
 
-      const cards = Array.from(main.querySelectorAll('article'));
-      cards.forEach((card, idx) => {
+      main.querySelectorAll('article').forEach((card, idx) => {
         if (card.dataset.noReveal !== undefined || card.classList.contains('wp-reveal')) return;
         card.style.transitionDelay = `${(idx % 3) * 100}ms`;
         card.classList.add('wp-reveal');
@@ -554,37 +511,36 @@
       });
     }
 
-    registerTargets();
+    observeItems();
 
     const mainEl = document.querySelector('main');
     if (mainEl) {
-      const mutationObserver = new MutationObserver(() => {
-        registerTargets();
-      });
-      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+      const watcher = new MutationObserver(observeItems);
+      watcher.observe(mainEl, { childList: true, subtree: true });
     }
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    const activePage = getCurrentPage();
-    const navbarContainer = document.getElementById('navbar');
-    const footerContainer = document.getElementById('footer');
+    const page = currentPage();
+    const navbarBox = document.getElementById('navbar');
+    const footerBox = document.getElementById('footer');
 
-    // Beri jarak atas pada <main> di halaman selain Beranda agar tidak tertutup navbar fixed
-    if (activePage !== 'index.html') {
+    if (page !== 'index.html') {
       document.querySelector('main')?.classList.add('pt-20');
     }
 
-    if (navbarContainer) {
-      renderNavbar(navbarContainer, activePage);
-      renderAuthModal(activePage);
-      renderAuthButtons(activePage);
-      window.addEventListener('scroll', () => updateNavbarStyle(activePage), { passive: true });
-    }
-    if (footerContainer) {
-      renderFooter(footerContainer);
+    if (navbarBox) {
+      buildNavbar(navbarBox, page);
+      buildModal(page);
+      updateAuthUI(page);
+      window.addEventListener('scroll', () => styleNavbar(page), { passive: true });
+      window.addEventListener('wellplate:authchange', () => updateAuthUI(page));
     }
 
-    initScrollReveal();
+    if (footerBox) {
+      buildFooter(footerBox);
+    }
+
+    setupReveal();
   });
 })();

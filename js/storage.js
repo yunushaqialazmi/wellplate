@@ -1,7 +1,6 @@
-// Abstraksi penyimpanan akun dan riwayat pemeriksaan di localStorage
-window.WellPlateStorage = (function createStorage() {
-  const USER_STORAGE_KEY = 'wellplate_active_user';
-  const RECORDS_STORAGE_KEY = 'wellplate_records_by_email';
+window.WellPlateStorage = (() => {
+  const USER_KEY = 'wellplate_active_user';
+  const RECORDS_KEY = 'wellplate_records_by_email';
 
   function escapeHtml(text) {
     return String(text)
@@ -12,81 +11,76 @@ window.WellPlateStorage = (function createStorage() {
       .replace(/'/g, '&#39;');
   }
 
-  function safeReadJson(key, fallbackValue) {
+  function readJson(key, fallback) {
     try {
       const raw = window.localStorage.getItem(key);
-      if (!raw) return fallbackValue;
-      const parsed = JSON.parse(raw);
-      return parsed !== null && parsed !== undefined ? parsed : fallbackValue;
-    } catch (error) {
-      return fallbackValue;
+      if (!raw) return fallback;
+      const data = JSON.parse(raw);
+      return data !== null && data !== undefined ? data : fallback;
+    } catch {
+      return fallback;
     }
   }
 
-  function safeWriteJson(key, value) {
+  function writeJson(key, value) {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
 
   function getUser() {
-    const user = safeReadJson(USER_STORAGE_KEY, null);
+    const user = readJson(USER_KEY, null);
     if (!user || typeof user.name !== 'string' || typeof user.email !== 'string') {
       return null;
     }
     const name = user.name.trim();
     const email = user.email.trim();
-    if (!name || !email) return null;
-    return { name, email };
+    return name && email ? { name, email } : null;
   }
 
-  function saveUser(userData) {
-    if (!userData || typeof userData.name !== 'string' || typeof userData.email !== 'string') {
+  function saveUser(data) {
+    if (!data || typeof data.name !== 'string' || typeof data.email !== 'string') {
       return null;
     }
-    const cleanUser = {
-      name: userData.name.trim(),
-      email: userData.email.trim().toLowerCase(),
+    const user = {
+      name: data.name.trim(),
+      email: data.email.trim().toLowerCase(),
     };
-    if (!cleanUser.name || !cleanUser.email) {
-      return null;
-    }
-    const ok = safeWriteJson(USER_STORAGE_KEY, cleanUser);
-    return ok ? cleanUser : null;
+    if (!user.name || !user.email) return null;
+    return writeJson(USER_KEY, user) ? user : null;
   }
 
   function logoutUser() {
     try {
-      window.localStorage.removeItem(USER_STORAGE_KEY);
+      window.localStorage.removeItem(USER_KEY);
       return true;
-    } catch (error) {
+    } catch {
       return false;
     }
   }
 
-  function getRecordsMap() {
-    const map = safeReadJson(RECORDS_STORAGE_KEY, {});
+  function getAllRecords() {
+    const map = readJson(RECORDS_KEY, {});
     return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
   }
 
   function getRecords() {
-    const activeUser = getUser();
-    if (!activeUser) return [];
-    const map = getRecordsMap();
-    const list = map[activeUser.email.toLowerCase()];
+    const user = getUser();
+    if (!user) return [];
+    const list = getAllRecords()[user.email.toLowerCase()];
     return Array.isArray(list) ? list : [];
   }
 
   function saveRecord(record) {
-    const activeUser = getUser();
-    if (!activeUser || !record) return false;
+    const user = getUser();
+    if (!user || !record) return false;
 
-    const emailKey = activeUser.email.toLowerCase();
-    const map = getRecordsMap();
-    const currentList = Array.isArray(map[emailKey]) ? map[emailKey] : [];
+    const email = user.email.toLowerCase();
+    const map = getAllRecords();
+    const current = Array.isArray(map[email]) ? map[email] : [];
 
     const now = new Date();
     const entry = {
@@ -99,18 +93,17 @@ window.WellPlateStorage = (function createStorage() {
       waterMl: Number(record.waterMl || 0),
     };
 
-    map[emailKey] = [entry, ...currentList];
-    return safeWriteJson(RECORDS_STORAGE_KEY, map);
+    map[email] = [entry, ...current];
+    return writeJson(RECORDS_KEY, map);
   }
 
   function clearRecords() {
-    const activeUser = getUser();
-    if (!activeUser) return false;
+    const user = getUser();
+    if (!user) return false;
 
-    const emailKey = activeUser.email.toLowerCase();
-    const map = getRecordsMap();
-    map[emailKey] = [];
-    return safeWriteJson(RECORDS_STORAGE_KEY, map);
+    const map = getAllRecords();
+    map[user.email.toLowerCase()] = [];
+    return writeJson(RECORDS_KEY, map);
   }
 
   return {

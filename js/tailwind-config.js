@@ -1,5 +1,4 @@
-// Satu-satunya tempat definisi token warna dan font WellPlate
-const wellplateColors = {
+const colors = {
   primary: { DEFAULT: '#0A7EA4', dark: '#0A6C8F', light: '#E6F4F9' },
   accent: '#16B38A',
   warn: '#F6B93B',
@@ -13,7 +12,7 @@ const wellplateColors = {
 tailwind.config = {
   theme: {
     extend: {
-      colors: wellplateColors,
+      colors,
       fontFamily: {
         heading: ['Lexend', 'sans-serif'],
         body: ['"DM Sans"', 'sans-serif'],
@@ -22,18 +21,17 @@ tailwind.config = {
   },
 };
 
-// Ekspor token warna ke CSS custom properties agar diagram Isi Piringku tidak perlu menulis hex di HTML
-(function syncColorVariables() {
+(() => {
   const root = document.documentElement;
   if (!root) return;
-  root.style.setProperty('--wp-primary', wellplateColors.primary.DEFAULT);
-  root.style.setProperty('--wp-primary-dark', wellplateColors.primary.dark);
-  root.style.setProperty('--wp-primary-light', wellplateColors.primary.light);
-  root.style.setProperty('--wp-accent', wellplateColors.accent);
-  root.style.setProperty('--wp-warn', wellplateColors.warn);
-  root.style.setProperty('--wp-danger', wellplateColors.danger);
-  root.style.setProperty('--wp-surface', wellplateColors.surface);
-  root.style.setProperty('--wp-ink', wellplateColors.ink);
-  root.style.setProperty('--wp-muted', wellplateColors.muted);
-  root.style.setProperty('--wp-line', wellplateColors.line);
+  root.style.setProperty('--wp-primary', colors.primary.DEFAULT);
+  root.style.setProperty('--wp-primary-dark', colors.primary.dark);
+  root.style.setProperty('--wp-primary-light', colors.primary.light);
+  root.style.setProperty('--wp-accent', colors.accent);
+  root.style.setProperty('--wp-warn', colors.warn);
+  root.style.setProperty('--wp-danger', colors.danger);
+  root.style.setProperty('--wp-surface', colors.surface);
+  root.style.setProperty('--wp-ink', colors.ink);
+  root.style.setProperty('--wp-muted', colors.muted);
+  root.style.setProperty('--wp-line', colors.line);
 })();

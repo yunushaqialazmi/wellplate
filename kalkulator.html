@@ -1,308 +1,349 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Gizi — WellPlate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lexend:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalkulator Gizi — WellPlate</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Lexend:wght@500;600;700&display=swap"
-    rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="js/tailwind-config.js"></script>
-</head>
+  <body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
+    <div id="navbar"></div>
 
-<body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
-  <div id="navbar"></div>
-
-  <main class="mx-auto w-full max-w-6xl flex-1 px-5 pt-8">
-    <!-- 1. Banner dibuat lebih ringkas agar form langsung terlihat di layar -->
-    <section
-      aria-labelledby="calc-page-title"
-      class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-6 text-white shadow-lg shadow-primary/15 md:px-8 md:py-7"
-    >
-      <div class="relative z-10 max-w-2xl">
-        <span class="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-xs font-semibold tracking-wide text-white">
-          WHO Asia-Pasifik &amp; Kemenkes RI
-        </span>
-        <h1 id="calc-page-title" class="mt-2 font-heading text-2xl font-bold text-white md:text-4xl">
-          Kalkulator gizi lengkap
-        </h1>
-        <p class="mt-2 text-sm text-white/90">
-          Masukkan data dirimu untuk mengetahui status BMI standar WHO Asia-Pasifik, perkiraan kebutuhan kalori harian,
-          dan anjuran asupan air putih.
-        </p>
-      </div>
-      <div aria-hidden="true" class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
-    </section>
-
-    <section aria-label="Formulir dan hasil kalkulator gizi" class="mt-8 grid items-start gap-5 md:grid-cols-2">
-      <!-- Formulir Input Data Diri -->
-      <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
-        <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
-        <div class="p-6">
-          <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">Data diri</h2>
-          <p class="mt-1 text-sm text-muted">
-            Diperuntukkan bagi orang dewasa berusia 18 sampai 100 tahun.
+    <main class="mx-auto w-full max-w-6xl flex-1 px-5 pt-8">
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-6 text-white shadow-lg shadow-primary/15 md:px-8 md:py-7">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-xs font-semibold tracking-wide text-white">
+            WHO Asia-Pasifik &amp; Kemenkes RI
+          </span>
+          <h1 class="mt-2 font-heading text-2xl font-bold text-white md:text-4xl">
+            Kalkulator gizi lengkap
+          </h1>
+          <p class="mt-2 text-sm text-white/90">
+            Masukkan data dirimu untuk mengetahui status BMI standar WHO Asia-Pasifik, perkiraan kebutuhan kalori harian,
+            dan anjuran asupan air putih.
           </p>
+        </div>
+        <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
+      </section>
 
-          <form id="calculator-form" novalidate class="mt-6 space-y-4">
-            <div>
-              <label for="input-age" class="mb-1 block font-medium text-ink">Usia (tahun)</label>
-              <input id="input-age" name="age" type="number" inputmode="numeric" min="18" max="100" step="1"
-                placeholder="Contoh: 21"
-                class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
-              <p id="error-age" class="mt-1 hidden text-sm text-danger"></p>
-            </div>
+      <section class="mt-8 grid items-start gap-5 md:grid-cols-2">
+        <!-- Form Data Diri -->
+        <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
+          <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
+          <div class="p-6">
+            <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">Data diri</h2>
+            <p class="mt-1 text-sm text-muted">
+              Diperuntukkan bagi orang dewasa berusia 18 sampai 100 tahun.
+            </p>
 
-            <div>
-              <label for="input-gender" class="mb-1 block font-medium text-ink">Jenis kelamin</label>
-              <select id="input-gender" name="gender"
-                class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
-                <option value="">Pilih jenis kelamin</option>
-                <option value="female">Perempuan</option>
-                <option value="male">Laki-laki</option>
-              </select>
-              <p id="error-gender" class="mt-1 hidden text-sm text-danger"></p>
-            </div>
+            <form id="calculator-form" novalidate class="mt-6 space-y-4">
+              <div>
+                <label for="input-age" class="mb-1 block font-medium text-ink">Usia (tahun)</label>
+                <input
+                  id="input-age"
+                  name="age"
+                  type="number"
+                  inputmode="numeric"
+                  min="18"
+                  max="100"
+                  step="1"
+                  placeholder="Contoh: 21"
+                  class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <p id="error-age" class="mt-1 hidden text-sm text-danger"></p>
+              </div>
 
-            <div>
-              <label for="input-height" class="mb-1 block font-medium text-ink">Tinggi badan (cm)</label>
-              <input id="input-height" name="height" type="number" inputmode="decimal" min="120" max="220" step="0.1"
-                placeholder="Contoh: 165"
-                class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
-              <p id="error-height" class="mt-1 hidden text-sm text-danger"></p>
-            </div>
+              <div>
+                <label for="input-gender" class="mb-1 block font-medium text-ink">Jenis kelamin</label>
+                <select
+                  id="input-gender"
+                  name="gender"
+                  class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="">Pilih jenis kelamin</option>
+                  <option value="female">Perempuan</option>
+                  <option value="male">Laki-laki</option>
+                </select>
+                <p id="error-gender" class="mt-1 hidden text-sm text-danger"></p>
+              </div>
 
-            <div>
-              <label for="input-weight" class="mb-1 block font-medium text-ink">Berat badan (kg)</label>
-              <input id="input-weight" name="weight" type="number" inputmode="decimal" min="30" max="250" step="0.1"
-                placeholder="Contoh: 58"
-                class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30" />
-              <p id="error-weight" class="mt-1 hidden text-sm text-danger"></p>
-            </div>
+              <div>
+                <label for="input-height" class="mb-1 block font-medium text-ink">Tinggi badan (cm)</label>
+                <input
+                  id="input-height"
+                  name="height"
+                  type="number"
+                  inputmode="decimal"
+                  min="120"
+                  max="220"
+                  step="0.1"
+                  placeholder="Contoh: 165"
+                  class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <p id="error-height" class="mt-1 hidden text-sm text-danger"></p>
+              </div>
 
-            <div>
-              <label for="input-activity" class="mb-1 block font-medium text-ink">Tingkat aktivitas</label>
-              <select id="input-activity" name="activity"
-                class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30">
-                <option value="">Pilih tingkat aktivitas</option>
-                <option value="1.2">Jarang bergerak (banyak duduk, minim olahraga)</option>
-                <option value="1.375">Aktivitas ringan (olahraga ringan 1–3 hari/minggu)</option>
-                <option value="1.55">Aktivitas sedang (olahraga sedang 3–5 hari/minggu)</option>
-                <option value="1.725">Sangat aktif (aktivitas fisik berat 6–7 hari/minggu)</option>
-              </select>
-              <p id="error-activity" class="mt-1 hidden text-sm text-danger"></p>
-            </div>
+              <div>
+                <label for="input-weight" class="mb-1 block font-medium text-ink">Berat badan (kg)</label>
+                <input
+                  id="input-weight"
+                  name="weight"
+                  type="number"
+                  inputmode="decimal"
+                  min="30"
+                  max="250"
+                  step="0.1"
+                  placeholder="Contoh: 58"
+                  class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                />
+                <p id="error-weight" class="mt-1 hidden text-sm text-danger"></p>
+              </div>
 
-            <div class="pt-2">
-              <button type="submit"
-                class="inline-block w-full rounded-full bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-3.5 font-heading font-semibold text-white shadow-md shadow-primary/25 transition hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-primary/30">
-                Hitung kebutuhan gizi
+              <div>
+                <label for="input-activity" class="mb-1 block font-medium text-ink">Tingkat aktivitas</label>
+                <select
+                  id="input-activity"
+                  name="activity"
+                  class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-ink transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  <option value="">Pilih tingkat aktivitas</option>
+                  <option value="1.2">Jarang bergerak (banyak duduk, minim olahraga)</option>
+                  <option value="1.375">Aktivitas ringan (olahraga ringan 1–3 hari/minggu)</option>
+                  <option value="1.55">Aktivitas sedang (olahraga sedang 3–5 hari/minggu)</option>
+                  <option value="1.725">Sangat aktif (aktivitas fisik berat 6–7 hari/minggu)</option>
+                </select>
+                <p id="error-activity" class="mt-1 hidden text-sm text-danger"></p>
+              </div>
+
+              <div class="pt-2">
+                <button
+                  type="submit"
+                  class="inline-block w-full rounded-full bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-3.5 font-heading font-semibold text-white shadow-md shadow-primary/25 transition hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                >
+                  Hitung kebutuhan gizi
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Hasil Pemeriksaan -->
+        <div id="result-card" class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
+          <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
+          <div class="p-6">
+            <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">Hasil pemeriksaan</h2>
+
+            <div role="tablist" class="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="tab-bmi"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-bmi"
+                data-tab="bmi"
+                class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full bg-primary px-6 py-2 font-medium text-white transition focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                BMI
+              </button>
+              <button
+                type="button"
+                id="tab-kalori"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-kalori"
+                data-tab="kalori"
+                class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full border border-line bg-white px-6 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                Kalori
+              </button>
+              <button
+                type="button"
+                id="tab-air"
+                role="tab"
+                aria-selected="false"
+                aria-controls="panel-air"
+                data-tab="air"
+                class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full border border-line bg-white px-6 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30"
+              >
+                Air
               </button>
             </div>
-          </form>
-        </div>
-      </div>
 
-      <!-- Panel Hasil 3 Tab -->
-      <div id="result-card" class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
-        <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
-        <div class="p-6">
-          <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">Hasil pemeriksaan</h2>
-
-          <div role="tablist" aria-label="Tab hasil pemeriksaan gizi" class="mt-4 flex flex-wrap gap-2">
-            <button type="button" id="tab-bmi" role="tab" aria-selected="true" aria-controls="panel-bmi" data-tab="bmi"
-              class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full bg-primary px-6 py-2 font-medium text-white transition focus:outline-none focus:ring-2 focus:ring-primary/30">
-              BMI
-            </button>
-            <button type="button" id="tab-kalori" role="tab" aria-selected="false" aria-controls="panel-kalori"
-              data-tab="kalori"
-              class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full border border-line bg-white px-6 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30">
-              Kalori
-            </button>
-            <button type="button" id="tab-air" role="tab" aria-selected="false" aria-controls="panel-air" data-tab="air"
-              class="inline-flex min-h-11 min-w-[84px] items-center justify-center rounded-full border border-line bg-white px-6 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30">
-              Air
-            </button>
-          </div>
-
-          <div aria-live="polite" class="mt-6">
-            <!-- Status Kosong Sebelum Dihitung -->
-            <div id="result-empty" class="rounded-2xl border border-primary/15 bg-gradient-to-br from-primary-light/70 via-surface to-accent/10 p-6 text-sm text-muted">
-              <p class="font-heading text-lg font-semibold text-ink">Belum ada data yang dihitung</p>
-              <p class="mt-2">
-                Isi seluruh kolom pada formulir di samping lalu tekan tombol <strong class="font-semibold text-primary-dark">Hitung
-                  kebutuhan gizi</strong> untuk menampilkan hasil BMI, kalori harian, dan kebutuhan air.
-              </p>
-            </div>
-
-            <!-- Konten Hasil Setelah Dihitung -->
-            <div id="result-content" class="hidden space-y-6">
-              <!-- Tab Panel BMI -->
-            <div id="panel-bmi" role="tabpanel" aria-labelledby="tab-bmi" class="space-y-5">
-              <!-- Kartu Skor Utama + Chip Status -->
-              <div id="bmi-summary-box" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/80 p-5 transition-colors">
-                <div>
-                  <p class="text-sm text-muted">Indeks Massa Tubuh (WHO Asia-Pasifik)</p>
-                  <p id="bmi-value" class="mt-1 font-heading text-5xl font-bold text-primary-dark transition-colors">0,0</p>
-                </div>
-                <span id="bmi-chip"
-                  class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 transition-colors before:h-2 before:w-2 before:rounded-full before:bg-emerald-500">
-                  Normal
-                </span>
+            <div class="mt-6">
+              <div id="result-empty" class="rounded-2xl border border-primary/15 bg-gradient-to-br from-primary-light/70 via-surface to-accent/10 p-6 text-sm text-muted">
+                <p class="font-heading text-lg font-semibold text-ink">Belum ada data yang dihitung</p>
+                <p class="mt-2">
+                  Isi seluruh kolom pada formulir di samping lalu tekan tombol
+                  <strong class="font-semibold text-primary-dark">Hitung kebutuhan gizi</strong>
+                  untuk menampilkan hasil BMI, kalori harian, dan kebutuhan air.
+                </p>
               </div>
 
-              <!-- Skala 4 Kategori dengan 4 Warna Berbeda -->
-              <div>
-                <p class="mb-2.5 text-sm font-medium text-ink">Skala kategori BMI Asia-Pasifik</p>
-                <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4" role="group" aria-label="Skala kategori BMI">
-                  <div id="bmi-scale-kurus"
-                    class="rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-center text-xs font-semibold text-sky-900 transition">
-                    <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-sky-500"></span>
-                    <span>Kurus</span>
-                    <span class="mt-0.5 block font-normal text-sky-700">&lt; 18,5</span>
-                  </div>
-                  <div id="bmi-scale-normal"
-                    class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-center text-xs font-semibold text-emerald-900 transition">
-                    <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-emerald-500"></span>
-                    <span>Normal</span>
-                    <span class="mt-0.5 block font-normal text-emerald-700">18,5–22,9</span>
-                  </div>
-                  <div id="bmi-scale-lebih"
-                    class="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-center text-xs font-semibold text-amber-900 transition">
-                    <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-amber-500"></span>
-                    <span>Berat badan lebih</span>
-                    <span class="mt-0.5 block font-normal text-amber-700">23–24,9</span>
-                  </div>
-                  <div id="bmi-scale-obesitas"
-                    class="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-center text-xs font-semibold text-rose-900 transition">
-                    <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-rose-500"></span>
-                    <span>Obesitas</span>
-                    <span class="mt-0.5 block font-normal text-rose-700">&ge; 25</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Rentang Berat Badan Ideal -->
-              <div class="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4">
-                <div>
-                  <p class="text-sm text-muted">Rentang berat badan ideal untuk tinggimu</p>
-                  <p id="ideal-weight" class="mt-1 font-heading text-xl font-bold text-ink">0,0 – 0,0 kg</p>
-                </div>
-                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700" aria-hidden="true">
-                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M20 6L9 17l-5-5"></path>
-                  </svg>
-                </span>
-              </div>
-
-              <div class="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary-light via-primary-light/70 to-accent/15 p-4">
-                <h3 class="font-heading text-xl font-semibold text-ink">Saran gizi singkat</h3>
-                <p id="bmi-advice" class="mt-2 text-sm text-ink"></p>
-              </div>
-            </div>
-
-              <!-- Tab Panel Kalori -->
-              <div id="panel-kalori" role="tabpanel" aria-labelledby="tab-kalori" class="hidden space-y-5">
-                <div class="grid gap-5 md:grid-cols-2">
-                  <div class="rounded-2xl border border-line bg-surface p-4">
-                    <p class="text-sm text-muted">Kebutuhan kalori harian (TDEE)</p>
-                    <p id="tdee-value" class="mt-1 bg-gradient-to-r from-primary via-primary-dark to-accent bg-clip-text font-heading text-5xl font-bold text-transparent">0</p>
-                    <p class="text-sm font-medium text-muted">kkal / hari</p>
+              <div id="result-content" class="hidden space-y-6">
+                <!-- Panel BMI -->
+                <div id="panel-bmi" role="tabpanel" class="space-y-5">
+                  <div id="bmi-summary-box" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/80 p-5 transition-colors">
+                    <div>
+                      <p class="text-sm text-muted">Indeks Massa Tubuh (WHO Asia-Pasifik)</p>
+                      <p id="bmi-value" class="mt-1 font-heading text-5xl font-bold text-primary-dark transition-colors">0,0</p>
+                    </div>
+                    <span
+                      id="bmi-chip"
+                      class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-sm font-semibold text-emerald-700 transition-colors before:h-2 before:w-2 before:rounded-full before:bg-emerald-500"
+                    >
+                      Normal
+                    </span>
                   </div>
 
-                  <div class="rounded-2xl border border-line bg-surface p-4">
-                    <p class="text-sm text-muted">Energi basal (BMR Mifflin-St Jeor)</p>
-                    <p id="bmr-value" class="mt-1 font-heading text-3xl font-bold text-ink">0</p>
-                    <p class="text-sm font-medium text-muted">kkal / hari</p>
+                  <div>
+                    <p class="mb-2.5 text-sm font-medium text-ink">Skala kategori BMI Asia-Pasifik</p>
+                    <div class="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+                      <div id="bmi-scale-kurus" class="rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-center text-xs font-semibold text-sky-900 transition">
+                        <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-sky-500"></span>
+                        <span>Kurus</span>
+                        <span class="mt-0.5 block font-normal text-sky-700">&lt; 18,5</span>
+                      </div>
+                      <div id="bmi-scale-normal" class="rounded-xl border border-emerald-200 bg-emerald-50/80 p-3 text-center text-xs font-semibold text-emerald-900 transition">
+                        <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-emerald-500"></span>
+                        <span>Normal</span>
+                        <span class="mt-0.5 block font-normal text-emerald-700">18,5–22,9</span>
+                      </div>
+                      <div id="bmi-scale-lebih" class="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-center text-xs font-semibold text-amber-900 transition">
+                        <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-amber-500"></span>
+                        <span>Berat badan lebih</span>
+                        <span class="mt-0.5 block font-normal text-amber-700">23–24,9</span>
+                      </div>
+                      <div id="bmi-scale-obesitas" class="rounded-xl border border-rose-200 bg-rose-50/80 p-3 text-center text-xs font-semibold text-rose-900 transition">
+                        <span class="mx-auto mb-1.5 block h-1.5 w-8 rounded-full bg-rose-500"></span>
+                        <span>Obesitas</span>
+                        <span class="mt-0.5 block font-normal text-rose-700">&ge; 25</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-4 rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4">
+                    <div>
+                      <p class="text-sm text-muted">Rentang berat badan ideal untuk tinggimu</p>
+                      <p id="ideal-weight" class="mt-1 font-heading text-xl font-bold text-ink">0,0 – 0,0 kg</p>
+                    </div>
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
+                      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M20 6L9 17l-5-5"></path>
+                      </svg>
+                    </span>
+                  </div>
+
+                  <div class="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary-light via-primary-light/70 to-accent/15 p-4">
+                    <h3 class="font-heading text-xl font-semibold text-ink">Saran gizi singkat</h3>
+                    <p id="bmi-advice" class="mt-2 text-sm text-ink"></p>
                   </div>
                 </div>
 
-                <div>
-                  <h3 class="mb-3 font-heading text-xl font-semibold text-ink">Tabel target kalori harian</h3>
-                  <div class="overflow-x-auto rounded-2xl border border-line">
-                    <table class="w-full text-left text-sm">
-                      <thead class="border-b border-line bg-gradient-to-r from-primary via-primary-dark to-accent text-white">
-                        <tr>
-                          <th scope="col" class="px-4 py-3 font-heading font-semibold">Tujuan</th>
-                          <th scope="col" class="px-4 py-3 font-heading font-semibold">Target Kalori</th>
-                          <th scope="col" class="px-4 py-3 font-heading font-semibold">Keterangan</th>
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-line bg-white">
-                        <tr>
-                          <td class="px-4 py-3 font-medium text-ink">Turun berat</td>
-                          <td id="cal-lose" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
-                          <td class="px-4 py-3 text-muted">TDEE - 500 kkal (minimal setara BMR)</td>
-                        </tr>
-                        <tr>
-                          <td class="px-4 py-3 font-medium text-ink">Jaga berat</td>
-                          <td id="cal-maintain" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
-                          <td class="px-4 py-3 text-muted">Setara kebutuhan harian (TDEE)</td>
-                        </tr>
-                        <tr>
-                          <td class="px-4 py-3 font-medium text-ink">Naik berat</td>
-                          <td id="cal-gain" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
-                          <td class="px-4 py-3 text-muted">TDEE + 500 kkal</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                <!-- Panel Kalori -->
+                <div id="panel-kalori" role="tabpanel" class="hidden space-y-5">
+                  <div class="grid gap-5 md:grid-cols-2">
+                    <div class="rounded-2xl border border-line bg-surface p-4">
+                      <p class="text-sm text-muted">Kebutuhan kalori harian (TDEE)</p>
+                      <p id="tdee-value" class="mt-1 bg-gradient-to-r from-primary via-primary-dark to-accent bg-clip-text font-heading text-5xl font-bold text-transparent">0</p>
+                      <p class="text-sm font-medium text-muted">kkal / hari</p>
+                    </div>
+
+                    <div class="rounded-2xl border border-line bg-surface p-4">
+                      <p class="text-sm text-muted">Energi basal (BMR Mifflin-St Jeor)</p>
+                      <p id="bmr-value" class="mt-1 font-heading text-3xl font-bold text-ink">0</p>
+                      <p class="text-sm font-medium text-muted">kkal / hari</p>
+                    </div>
                   </div>
-                  <p id="cal-bmr-note" class="mt-2 hidden text-sm text-muted"></p>
+
+                  <div>
+                    <h3 class="mb-3 font-heading text-xl font-semibold text-ink">Tabel target kalori harian</h3>
+                    <div class="overflow-x-auto rounded-2xl border border-line">
+                      <table class="w-full text-left text-sm">
+                        <thead class="border-b border-line bg-gradient-to-r from-primary via-primary-dark to-accent text-white">
+                          <tr>
+                            <th class="px-4 py-3 font-heading font-semibold">Tujuan</th>
+                            <th class="px-4 py-3 font-heading font-semibold">Target Kalori</th>
+                            <th class="px-4 py-3 font-heading font-semibold">Keterangan</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line bg-white">
+                          <tr>
+                            <td class="px-4 py-3 font-medium text-ink">Turun berat</td>
+                            <td id="cal-lose" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
+                            <td class="px-4 py-3 text-muted">TDEE - 500 kkal (minimal setara BMR)</td>
+                          </tr>
+                          <tr>
+                            <td class="px-4 py-3 font-medium text-ink">Jaga berat</td>
+                            <td id="cal-maintain" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
+                            <td class="px-4 py-3 text-muted">Setara kebutuhan harian (TDEE)</td>
+                          </tr>
+                          <tr>
+                            <td class="px-4 py-3 font-medium text-ink">Naik berat</td>
+                            <td id="cal-gain" class="px-4 py-3 font-heading font-semibold text-primary-dark">0 kkal</td>
+                            <td class="px-4 py-3 text-muted">TDEE + 500 kkal</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <p id="cal-bmr-note" class="mt-2 hidden text-sm text-muted"></p>
+                  </div>
+                </div>
+
+                <!-- Panel Air -->
+                <div id="panel-air" role="tabpanel" class="hidden space-y-5">
+                  <div class="rounded-2xl border border-line bg-surface p-5">
+                    <p class="text-sm text-muted">Anjuran kebutuhan air minum harian</p>
+                    <p class="mt-1 flex flex-wrap items-baseline gap-2">
+                      <span id="water-liters" class="bg-gradient-to-r from-primary via-primary-dark to-accent bg-clip-text font-heading text-5xl font-bold text-transparent">0,0</span>
+                      <span class="font-heading text-xl font-semibold text-ink">liter / hari</span>
+                    </p>
+                    <p id="water-ml" class="mt-2 text-sm text-muted"></p>
+                  </div>
+
+                  <div class="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary-light via-primary-light/70 to-accent/15 p-4">
+                    <h3 class="font-heading text-xl font-semibold text-ink">Catatan hidrasi</h3>
+                    <p id="water-note" class="mt-2 text-sm text-ink"></p>
+                  </div>
+                </div>
+
+                <div class="space-y-3 border-t border-line pt-5">
+                  <button
+                    type="button"
+                    id="save-record-btn"
+                    class="inline-block w-full rounded-full border border-primary px-6 py-3 font-heading font-semibold text-primary-dark transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  >
+                    Simpan ke riwayat
+                  </button>
+                  <div id="save-feedback" role="status" class="hidden rounded-2xl border border-line bg-surface p-4 text-sm text-ink"></div>
                 </div>
               </div>
 
-              <!-- Tab Panel Air -->
-              <div id="panel-air" role="tabpanel" aria-labelledby="tab-air" class="hidden space-y-5">
-                <div class="rounded-2xl border border-line bg-surface p-5">
-                  <p class="text-sm text-muted">Anjuran kebutuhan air minum harian</p>
-                  <p class="mt-1 flex flex-wrap items-baseline gap-2">
-                    <span id="water-liters" class="bg-gradient-to-r from-primary via-primary-dark to-accent bg-clip-text font-heading text-5xl font-bold text-transparent">0,0</span>
-                    <span class="font-heading text-xl font-semibold text-ink">liter / hari</span>
-                  </p>
-                  <p id="water-ml" class="mt-2 text-sm text-muted"></p>
-                </div>
-
-                <div class="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary-light via-primary-light/70 to-accent/15 p-4">
-                  <h3 class="font-heading text-xl font-semibold text-ink">Catatan hidrasi</h3>
-                  <p id="water-note" class="mt-2 text-sm text-ink"></p>
-                </div>
+              <div class="mt-6 rounded-2xl border border-line bg-primary-light p-4 text-sm text-ink">
+                <p>
+                  <strong class="font-semibold">Disclaimer:</strong>
+                  Hasil perhitungan pada website ini hanya sarana edukasi dan tidak menggantikan diagnosis, pemeriksaan,
+                  atau saran dari dokter maupun ahli gizi.
+                </p>
               </div>
-
-              <!-- Simpan ke Riwayat -->
-              <div class="space-y-3 border-t border-line pt-5">
-                <button type="button" id="save-record-btn"
-                  class="inline-block w-full rounded-full border border-primary px-6 py-3 font-heading font-semibold text-primary-dark transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30">
-                  Simpan ke riwayat
-                </button>
-                <div id="save-feedback" role="status"
-                  class="hidden rounded-2xl border border-line bg-surface p-4 text-sm text-ink"></div>
-              </div>
-            </div>
-
-            <!-- Disclaimer wajib pada halaman hasil -->
-            <div class="mt-6 rounded-2xl border border-line bg-primary-light p-4 text-sm text-ink">
-              <p>
-                <strong class="font-semibold">Disclaimer:</strong>
-                Hasil perhitungan pada website ini hanya sarana edukasi dan tidak menggantikan diagnosis, pemeriksaan,
-                atau saran dari dokter maupun ahli gizi.
-              </p>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <div id="footer"></div>
+    <div id="footer"></div>
 
-  <script src="js/layout.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/kalkulator.js"></script>
-</body>
-
+    <script src="js/storage.js"></script>
+    <script src="js/layout.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/kalkulator.js"></script>
+  </body>
 </html>

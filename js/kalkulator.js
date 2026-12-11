@@ -1,4 +1,3 @@
-// Logika validasi, perhitungan gizi, dan pengelolaan tab halaman Kalkulator
 document.addEventListener('DOMContentLoaded', () => {
   const LIMITS = {
     age: { min: 18, max: 100, label: 'Usia', unit: 'tahun' },
@@ -6,9 +5,9 @@ document.addEventListener('DOMContentLoaded', () => {
     weight: { min: 30, max: 250, label: 'Berat badan', unit: 'kg' },
   };
 
-  const VALID_ACTIVITIES = [1.2, 1.375, 1.55, 1.725];
+  const ACTIVITIES = [1.2, 1.375, 1.55, 1.725];
 
-  const DEFAULT_ADVICE = {
+  const ADVICE_TEXT = {
     kurus:
       'Tingkatkan asupan energi secara bertahap dengan makanan padat gizi seperti nasi atau sumber karbohidrat utuh, lauk berprotein (telur, ikan, ayam, tahu, tempe), serta tambahan camilan sehat di antara jam makan.',
     normal:
@@ -19,11 +18,11 @@ document.addEventListener('DOMContentLoaded', () => {
       'Fokus pada defisit kalori yang aman tanpa melewatkan waktu makan, batasi minuman manis serta makanan ultra-proses, tingkatkan aktivitas fisik ringan hingga sedang secara konsisten, dan pertimbangkan pendampingan dokter atau ahli gizi.',
   };
 
-  const TAB_ACTIVE_CLASS =
+  const ACTIVE_TAB =
     'min-h-11 rounded-full bg-primary px-4 py-2 font-medium text-white transition focus:outline-none focus:ring-2 focus:ring-primary/30';
-  const TAB_INACTIVE_CLASS =
+  const INACTIVE_TAB =
     'min-h-11 rounded-full border border-line bg-white px-4 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30';
-  const CHIP_BASE_CLASS = 'inline-block rounded-full px-3.5 py-1 font-semibold text-ink';
+  const CHIP_CLASS = 'inline-block rounded-full px-3.5 py-1 font-semibold text-ink';
 
   const form = document.getElementById('calculator-form');
   const ageInput = document.getElementById('input-age');
@@ -40,8 +39,8 @@ document.addEventListener('DOMContentLoaded', () => {
     activity: document.getElementById('error-activity'),
   };
 
-  const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
-  const tabPanels = {
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const panels = {
     bmi: document.getElementById('panel-bmi'),
     kalori: document.getElementById('panel-kalori'),
     air: document.getElementById('panel-air'),
@@ -74,41 +73,39 @@ document.addEventListener('DOMContentLoaded', () => {
   const waterMlEl = document.getElementById('water-ml');
   const waterNoteEl = document.getElementById('water-note');
 
-  const saveRecordBtn = document.getElementById('save-record-btn');
+  const saveBtn = document.getElementById('save-record-btn');
   const saveFeedbackEl = document.getElementById('save-feedback');
 
-  let latestResult = null;
+  let currentResult = null;
 
-  function formatNumber(value, decimals = 0) {
+  function formatNum(value, decimals = 0) {
     return value.toLocaleString('id-ID', {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     });
   }
 
-  function setFieldError(inputEl, errorEl, message) {
-    if (!inputEl || !errorEl) return;
+  function setError(input, errorEl, message) {
+    if (!input || !errorEl) return;
+    errorEl.textContent = message;
+    errorEl.classList.toggle('hidden', !message);
     if (message) {
-      errorEl.textContent = message;
-      errorEl.classList.remove('hidden');
-      inputEl.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-invalid', 'true');
     } else {
-      errorEl.textContent = '';
-      errorEl.classList.add('hidden');
-      inputEl.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-invalid');
     }
   }
 
-  function validateNumericField(rawValue, config, requireInteger) {
-    const trimmed = rawValue.trim();
-    if (trimmed === '') {
+  function checkNumber(raw, config, isInt) {
+    const text = raw.trim();
+    if (text === '') {
       return { valid: false, message: `${config.label} wajib diisi.` };
     }
-    const num = Number(trimmed);
+    const num = Number(text);
     if (Number.isNaN(num)) {
       return { valid: false, message: `${config.label} harus berupa angka yang valid.` };
     }
-    if (requireInteger && !Number.isInteger(num)) {
+    if (isInt && !Number.isInteger(num)) {
       return { valid: false, message: `${config.label} harus berupa bilangan bulat.` };
     }
     if (num < config.min || num > config.max) {
@@ -120,36 +117,29 @@ document.addEventListener('DOMContentLoaded', () => {
     return { valid: true, value: num, message: '' };
   }
 
-  function validateForm() {
-    const ageCheck = validateNumericField(ageInput.value, LIMITS.age, true);
-    const heightCheck = validateNumericField(heightInput.value, LIMITS.height, false);
-    const weightCheck = validateNumericField(weightInput.value, LIMITS.weight, false);
+  function validateInputs() {
+    const ageCheck = checkNumber(ageInput.value, LIMITS.age, true);
+    const heightCheck = checkNumber(heightInput.value, LIMITS.height, false);
+    const weightCheck = checkNumber(weightInput.value, LIMITS.weight, false);
 
-    const genderValue = genderSelect.value;
+    const gender = genderSelect.value;
     const genderCheck =
-      genderValue === 'male' || genderValue === 'female'
-        ? { valid: true, value: genderValue, message: '' }
+      gender === 'male' || gender === 'female'
+        ? { valid: true, value: gender, message: '' }
         : { valid: false, message: 'Pilih jenis kelamin terlebih dahulu.' };
 
-    const activityNum = Number(activitySelect.value);
-    const activityCheck = VALID_ACTIVITIES.includes(activityNum)
-      ? { valid: true, value: activityNum, message: '' }
+    const activity = Number(activitySelect.value);
+    const activityCheck = ACTIVITIES.includes(activity)
+      ? { valid: true, value: activity, message: '' }
       : { valid: false, message: 'Pilih tingkat aktivitas terlebih dahulu.' };
 
-    setFieldError(ageInput, errorEls.age, ageCheck.message);
-    setFieldError(genderSelect, errorEls.gender, genderCheck.message);
-    setFieldError(heightInput, errorEls.height, heightCheck.message);
-    setFieldError(weightInput, errorEls.weight, weightCheck.message);
-    setFieldError(activitySelect, errorEls.activity, activityCheck.message);
+    setError(ageInput, errorEls.age, ageCheck.message);
+    setError(genderSelect, errorEls.gender, genderCheck.message);
+    setError(heightInput, errorEls.height, heightCheck.message);
+    setError(weightInput, errorEls.weight, weightCheck.message);
+    setError(activitySelect, errorEls.activity, activityCheck.message);
 
-    const isValid =
-      ageCheck.valid &&
-      genderCheck.valid &&
-      heightCheck.valid &&
-      weightCheck.valid &&
-      activityCheck.valid;
-
-    if (!isValid) {
+    if (!ageCheck.valid || !genderCheck.valid || !heightCheck.valid || !weightCheck.valid || !activityCheck.valid) {
       return null;
     }
 
@@ -162,56 +152,44 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  function getBmiCategory(bmiRounded) {
-    if (bmiRounded < 18.5) {
-      return { key: 'kurus', label: 'Kurus', chipBg: 'bg-warn' };
-    }
-    if (bmiRounded < 23) {
-      return { key: 'normal', label: 'Normal', chipBg: 'bg-accent/40' };
-    }
-    if (bmiRounded < 25) {
-      return { key: 'lebih', label: 'Berat badan lebih', chipBg: 'bg-warn' };
-    }
+  function getCategory(bmi) {
+    if (bmi < 18.5) return { key: 'kurus', label: 'Kurus', chipBg: 'bg-warn' };
+    if (bmi < 23) return { key: 'normal', label: 'Normal', chipBg: 'bg-accent/40' };
+    if (bmi < 25) return { key: 'lebih', label: 'Berat badan lebih', chipBg: 'bg-warn' };
     return { key: 'obesitas', label: 'Obesitas', chipBg: 'bg-danger/40' };
   }
 
-  function getAdviceText(categoryKey) {
-    if (window.WELLPLATE_ADVICE && window.WELLPLATE_ADVICE[categoryKey]) {
-      return window.WELLPLATE_ADVICE[categoryKey];
+  function getAdvice(key) {
+    if (window.WELLPLATE_ADVICE && window.WELLPLATE_ADVICE[key]) {
+      return window.WELLPLATE_ADVICE[key];
     }
-    return DEFAULT_ADVICE[categoryKey] || '';
+    return ADVICE_TEXT[key] || '';
   }
 
-  function calculateNutrition(data) {
+  function calculate(data) {
     const heightM = data.heightCm / 100;
-    const heightMSquared = heightM * heightM;
+    const heightSq = heightM * heightM;
 
-    // BMI WHO Asia-Pasifik
-    const bmiRaw = data.weightKg / heightMSquared;
-    const bmi = Math.round(bmiRaw * 10) / 10;
-    const category = getBmiCategory(bmi);
+    const bmi = Math.round((data.weightKg / heightSq) * 10) / 10;
+    const category = getCategory(bmi);
 
-    // Rentang berat ideal (BMI 18,5 - 22,9)
-    const idealMinKg = Math.round(18.5 * heightMSquared * 10) / 10;
-    const idealMaxKg = Math.round(22.9 * heightMSquared * 10) / 10;
+    const idealMinKg = Math.round(18.5 * heightSq * 10) / 10;
+    const idealMaxKg = Math.round(22.9 * heightSq * 10) / 10;
 
-    // BMR Mifflin-St Jeor
     const genderOffset = data.gender === 'male' ? 5 : -161;
     const bmrRaw = 10 * data.weightKg + 6.25 * data.heightCm - 5 * data.age + genderOffset;
     const bmr = Math.round(bmrRaw);
 
-    // TDEE dan target kalori
     const tdeeRaw = bmrRaw * data.activityFactor;
     const tdee = Math.round(tdeeRaw);
-    const rawCutCalories = Math.round(tdeeRaw - 500);
-    const isCutClampedToBmr = rawCutCalories < bmr;
-    const cutCalories = Math.max(bmr, rawCutCalories);
+    const rawCut = Math.round(tdeeRaw - 500);
+    const clampedToBmr = rawCut < bmr;
+    const cutCalories = Math.max(bmr, rawCut);
     const maintainCalories = tdee;
     const gainCalories = Math.round(tdeeRaw + 500);
 
-    // Kebutuhan air: 30 ml/kg + 500 ml jika aktivitas >= 1,55
-    const extraWaterMl = data.activityFactor >= 1.55 ? 500 : 0;
-    const waterMl = Math.round(30 * data.weightKg + extraWaterMl);
+    const extraMl = data.activityFactor >= 1.55 ? 500 : 0;
+    const waterMl = Math.round(30 * data.weightKg + extraMl);
     const waterLiters = Math.round((waterMl / 1000) * 100) / 100;
 
     return {
@@ -225,22 +203,21 @@ document.addEventListener('DOMContentLoaded', () => {
       cutCalories,
       maintainCalories,
       gainCalories,
-      isCutClampedToBmr,
+      clampedToBmr,
       waterMl,
       waterLiters,
-      hasExtraActivityWater: extraWaterMl > 0,
+      extraWater: extraMl > 0,
     };
   }
 
-  function renderResults(result) {
-    // Panel BMI
-    bmiValueEl.textContent = formatNumber(result.bmi, 1);
-    bmiChipEl.textContent = result.category.label;
-    bmiChipEl.className = `${CHIP_BASE_CLASS} ${result.category.chipBg}`;
+  function showResults(res) {
+    bmiValueEl.textContent = formatNum(res.bmi, 1);
+    bmiChipEl.textContent = res.category.label;
+    bmiChipEl.className = `${CHIP_CLASS} ${res.category.chipBg}`;
 
     Object.entries(scaleEls).forEach(([key, el]) => {
       if (!el) return;
-      if (key === result.category.key) {
+      if (key === res.category.key) {
         el.classList.remove('opacity-50');
         el.classList.add('ring-2', 'ring-ink');
       } else {
@@ -249,17 +226,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    idealWeightEl.textContent = `${formatNumber(result.idealMinKg, 1)} – ${formatNumber(result.idealMaxKg, 1)} kg`;
-    bmiAdviceEl.textContent = getAdviceText(result.category.key);
+    idealWeightEl.textContent = `${formatNum(res.idealMinKg, 1)} – ${formatNum(res.idealMaxKg, 1)} kg`;
+    bmiAdviceEl.textContent = getAdvice(res.category.key);
 
-    // Panel Kalori
-    tdeeValueEl.textContent = formatNumber(result.tdee);
-    bmrValueEl.textContent = formatNumber(result.bmr);
-    calLoseEl.textContent = `${formatNumber(result.cutCalories)} kkal`;
-    calMaintainEl.textContent = `${formatNumber(result.maintainCalories)} kkal`;
-    calGainEl.textContent = `${formatNumber(result.gainCalories)} kkal`;
+    tdeeValueEl.textContent = formatNum(res.tdee);
+    bmrValueEl.textContent = formatNum(res.bmr);
+    calLoseEl.textContent = `${formatNum(res.cutCalories)} kkal`;
+    calMaintainEl.textContent = `${formatNum(res.maintainCalories)} kkal`;
+    calGainEl.textContent = `${formatNum(res.gainCalories)} kkal`;
 
-    if (result.isCutClampedToBmr) {
+    if (res.clampedToBmr) {
       calBmrNoteEl.textContent =
         'Catatan: Target turun berat disesuaikan ke angka BMR agar asupan energi harian tidak turun di bawah kebutuhan basal tubuh.';
       calBmrNoteEl.classList.remove('hidden');
@@ -268,18 +244,13 @@ document.addEventListener('DOMContentLoaded', () => {
       calBmrNoteEl.classList.add('hidden');
     }
 
-    // Panel Air
-    const literDecimals = result.waterMl % 100 === 0 ? 1 : 2;
-    waterLitersEl.textContent = formatNumber(result.waterLiters, literDecimals);
-    waterMlEl.textContent = `Setara ${formatNumber(result.waterMl)} ml per hari.`;
+    const decimals = res.waterMl % 100 === 0 ? 1 : 2;
+    waterLitersEl.textContent = formatNum(res.waterLiters, decimals);
+    waterMlEl.textContent = `Setara ${formatNum(res.waterMl)} ml per hari.`;
 
-    if (result.hasExtraActivityWater) {
-      waterNoteEl.textContent =
-        'Perhitungan mencakup 30 ml per kg berat badan ditambah 500 ml ekstra karena tingkat aktivitasmu sedang hingga sangat aktif.';
-    } else {
-      waterNoteEl.textContent =
-        'Perhitungan didasarkan pada kebutuhan dasar 30 ml per kg berat badan. Tambahkan asupan air saat berolahraga atau berada di cuaca panas.';
-    }
+    waterNoteEl.textContent = res.extraWater
+      ? 'Perhitungan mencakup 30 ml per kg berat badan ditambah 500 ml ekstra karena tingkat aktivitasmu sedang hingga sangat aktif.'
+      : 'Perhitungan didasarkan pada kebutuhan dasar 30 ml per kg berat badan. Tambahkan asupan air saat berolahraga atau berada di cuaca panas.';
 
     resultEmpty.classList.add('hidden');
     resultContent.classList.remove('hidden');
@@ -287,39 +258,35 @@ document.addEventListener('DOMContentLoaded', () => {
     saveFeedbackEl.textContent = '';
   }
 
-  function activateTab(tabKey) {
-    const validKey = Object.prototype.hasOwnProperty.call(tabPanels, tabKey) ? tabKey : 'bmi';
+  function switchTab(tabKey) {
+    const activeKey = Object.prototype.hasOwnProperty.call(panels, tabKey) ? tabKey : 'bmi';
 
-    tabButtons.forEach((btn) => {
-      const isTarget = btn.dataset.tab === validKey;
-      btn.setAttribute('aria-selected', String(isTarget));
-      btn.className = isTarget ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS;
+    tabs.forEach((btn) => {
+      const isSelected = btn.dataset.tab === activeKey;
+      btn.setAttribute('aria-selected', String(isSelected));
+      btn.className = isSelected ? ACTIVE_TAB : INACTIVE_TAB;
     });
 
-    Object.entries(tabPanels).forEach(([key, panelEl]) => {
-      if (!panelEl) return;
-      panelEl.classList.toggle('hidden', key !== validKey);
+    Object.entries(panels).forEach(([key, panel]) => {
+      if (panel) panel.classList.toggle('hidden', key !== activeKey);
     });
   }
 
-  function showSaveFeedback(messageHtml, isError) {
-    saveFeedbackEl.innerHTML = messageHtml;
+  function showFeedback(html, isError) {
+    saveFeedbackEl.innerHTML = html;
     saveFeedbackEl.classList.remove('hidden', 'border-line', 'border-danger', 'bg-surface', 'bg-primary-light');
-    if (isError) {
-      saveFeedbackEl.classList.add('border-danger', 'bg-surface');
-    } else {
-      saveFeedbackEl.classList.add('border-line', 'bg-primary-light');
-    }
+    saveFeedbackEl.classList.add(isError ? 'border-danger' : 'border-line');
+    saveFeedbackEl.classList.add(isError ? 'bg-surface' : 'bg-primary-light');
   }
 
-  function handleSaveRecord() {
-    if (!latestResult) return;
+  function saveResult() {
+    if (!currentResult) return;
 
     const storage = window.WellPlateStorage;
-    const activeUser = storage && typeof storage.getUser === 'function' ? storage.getUser() : null;
+    const user = storage?.getUser?.();
 
-    if (!activeUser) {
-      showSaveFeedback(
+    if (!user) {
+      showFeedback(
         'Kamu belum masuk ke akun. Silakan masuk terlebih dahulu di halaman <a href="riwayat.html" class="font-semibold text-primary-dark underline">Riwayat</a> untuk menyimpan hasil pemeriksaan.',
         false
       );
@@ -328,20 +295,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (typeof storage.saveRecord === 'function') {
       const saved = storage.saveRecord({
-        bmi: latestResult.bmi,
-        category: latestResult.category.label,
-        calories: latestResult.tdee,
-        waterLiters: latestResult.waterLiters,
-        waterMl: latestResult.waterMl,
+        bmi: currentResult.bmi,
+        category: currentResult.category.label,
+        calories: currentResult.tdee,
+        waterLiters: currentResult.waterLiters,
+        waterMl: currentResult.waterMl,
       });
 
       if (saved) {
-        showSaveFeedback(
+        showFeedback(
           'Hasil pemeriksaan berhasil disimpan. Lihat daftar lengkapnya di halaman <a href="riwayat.html" class="font-semibold text-primary-dark underline">Riwayat</a>.',
           false
         );
       } else {
-        showSaveFeedback(
+        showFeedback(
           'Gagal menyimpan hasil ke penyimpanan browser. Pastikan penyimpanan lokal tersedia.',
           true
         );
@@ -349,70 +316,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function applyQueryParams() {
-    const params = new URLSearchParams(window.location.search);
-    const tabParam = params.get('tab');
-    if (tabParam) {
-      activateTab(tabParam.toLowerCase());
-    }
+  function checkTabParam() {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab) switchTab(tab.toLowerCase());
   }
 
-  // Event tab klik dan navigasi keyboard panah kiri/kanan
-  tabButtons.forEach((btn, index) => {
-    btn.addEventListener('click', () => {
-      activateTab(btn.dataset.tab);
-    });
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 
-    btn.addEventListener('keydown', (event) => {
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        const nextBtn = tabButtons[(index + 1) % tabButtons.length];
-        nextBtn.focus();
-        activateTab(nextBtn.dataset.tab);
-      } else if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        const prevBtn = tabButtons[(index - 1 + tabButtons.length) % tabButtons.length];
-        prevBtn.focus();
-        activateTab(prevBtn.dataset.tab);
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        const next = tabs[(idx + 1) % tabs.length];
+        next.focus();
+        switchTab(next.dataset.tab);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+        prev.focus();
+        switchTab(prev.dataset.tab);
       }
     });
   });
 
-  // Bersihkan pesan error saat kolom diubah
   [
     [ageInput, errorEls.age],
     [heightInput, errorEls.height],
     [weightInput, errorEls.weight],
-  ].forEach(([inputEl, errorEl]) => {
-    inputEl.addEventListener('input', () => setFieldError(inputEl, errorEl, ''));
+  ].forEach(([input, errEl]) => {
+    input.addEventListener('input', () => setError(input, errEl, ''));
   });
 
   [
     [genderSelect, errorEls.gender],
     [activitySelect, errorEls.activity],
-  ].forEach(([selectEl, errorEl]) => {
-    selectEl.addEventListener('change', () => setFieldError(selectEl, errorEl, ''));
+  ].forEach(([select, errEl]) => {
+    select.addEventListener('change', () => setError(select, errEl, ''));
   });
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const validData = validateForm();
-    if (!validData) {
-      return;
-    }
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const validData = validateInputs();
+    if (!validData) return;
 
-    latestResult = calculateNutrition(validData);
-    renderResults(latestResult);
+    currentResult = calculate(validData);
+    showResults(currentResult);
 
     if (window.matchMedia('(max-width: 767px)').matches && resultCard) {
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      resultCard.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      resultCard.scrollIntoView({ behavior: noMotion ? 'auto' : 'smooth', block: 'start' });
     }
   });
 
-  if (saveRecordBtn) {
-    saveRecordBtn.addEventListener('click', handleSaveRecord);
-  }
+  saveBtn?.addEventListener('click', saveResult);
 
-  applyQueryParams();
+  checkTabParam();
 });

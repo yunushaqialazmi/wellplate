@@ -1,4 +1,3 @@
-// Kumpulan artikel edukasi gizi WellPlate (acuan Kemenkes RI & WHO Asia-Pasifik)
 window.WELLPLATE_ARTICLES = [
   {
     id: 'isi-piringku',

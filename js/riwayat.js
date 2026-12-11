@@ -1,4 +1,3 @@
-// Logika masuk/daftar akun lokal dan tampilan tabel riwayat pemeriksaan
 document.addEventListener('DOMContentLoaded', () => {
   const storage = window.WellPlateStorage;
   if (!storage) return;
@@ -8,46 +7,40 @@ document.addEventListener('DOMContentLoaded', () => {
   const authForm = document.getElementById('auth-form');
   const nameInput = document.getElementById('auth-name');
   const emailInput = document.getElementById('auth-email');
-  const nameError = document.getElementById('error-auth-name');
-  const emailError = document.getElementById('error-auth-email');
+  const nameErr = document.getElementById('error-auth-name');
+  const emailErr = document.getElementById('error-auth-email');
 
   const greetingEl = document.getElementById('user-greeting');
   const userEmailEl = document.getElementById('user-email');
-  const historyStatusEl = document.getElementById('history-status');
-  const historyCountEl = document.getElementById('history-count');
-  const tableWrapperEl = document.getElementById('history-table-wrapper');
-  const tableBodyEl = document.getElementById('history-tbody');
-  const emptyStateEl = document.getElementById('history-empty');
-  const clearHistoryBtn = document.getElementById('clear-history-btn');
+  const statusEl = document.getElementById('history-status');
+  const countEl = document.getElementById('history-count');
+  const tableWrap = document.getElementById('history-table-wrapper');
+  const tableBody = document.getElementById('history-tbody');
+  const emptyBox = document.getElementById('history-empty');
+  const clearBtn = document.getElementById('clear-history-btn');
   const logoutBtn = document.getElementById('logout-btn');
 
-  const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const CHIP_BASE_CLASS =
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const CHIP_CLASS =
     'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold before:h-1.5 before:w-1.5 before:rounded-full';
 
-  function getCategoryChipClass(categoryLabel) {
-    const normalized = String(categoryLabel).trim().toLowerCase();
-    if (normalized === 'kurus') {
-      return `${CHIP_BASE_CLASS} border-sky-200 bg-sky-50 text-sky-800 before:bg-sky-500`;
-    }
-    if (normalized === 'normal') {
-      return `${CHIP_BASE_CLASS} border-emerald-200 bg-emerald-50 text-emerald-800 before:bg-emerald-500`;
-    }
-    if (normalized === 'obesitas') {
-      return `${CHIP_BASE_CLASS} border-rose-200 bg-rose-50 text-rose-800 before:bg-rose-500`;
-    }
-    return `${CHIP_BASE_CLASS} border-amber-200 bg-amber-50 text-amber-800 before:bg-amber-500`;
+  function getChipClass(label) {
+    const key = String(label).trim().toLowerCase();
+    if (key === 'kurus') return `${CHIP_CLASS} border-sky-200 bg-sky-50 text-sky-800 before:bg-sky-500`;
+    if (key === 'normal') return `${CHIP_CLASS} border-emerald-200 bg-emerald-50 text-emerald-800 before:bg-emerald-500`;
+    if (key === 'obesitas') return `${CHIP_CLASS} border-rose-200 bg-rose-50 text-rose-800 before:bg-rose-500`;
+    return `${CHIP_CLASS} border-amber-200 bg-amber-50 text-amber-800 before:bg-amber-500`;
   }
 
-  function formatDecimal(value, decimals) {
+  function formatNum(value, decimals) {
     return Number(value).toLocaleString('id-ID', {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     });
   }
 
-  function formatDate(isoString) {
-    const date = new Date(isoString);
+  function formatDate(iso) {
+    const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '-';
     return date.toLocaleDateString('id-ID', {
       day: 'numeric',
@@ -56,89 +49,80 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function setFieldError(inputEl, errorEl, message) {
-    if (!inputEl || !errorEl) return;
+  function setError(input, errEl, message) {
+    if (!input || !errEl) return;
+    errEl.textContent = message;
+    errEl.classList.toggle('hidden', !message);
     if (message) {
-      errorEl.textContent = message;
-      errorEl.classList.remove('hidden');
-      inputEl.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-invalid', 'true');
     } else {
-      errorEl.textContent = '';
-      errorEl.classList.add('hidden');
-      inputEl.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-invalid');
     }
   }
 
-  function showStatusMessage(message) {
-    if (!historyStatusEl) return;
-    if (!message) {
-      historyStatusEl.textContent = '';
-      historyStatusEl.classList.add('hidden');
-      return;
-    }
-    historyStatusEl.textContent = message;
-    historyStatusEl.classList.remove('hidden');
+  function setStatus(message) {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.classList.toggle('hidden', !message);
   }
 
-  function renderRecordsTable() {
-    const records = storage.getRecords();
-    tableBodyEl.innerHTML = '';
+  function renderTable() {
+    const list = storage.getRecords();
+    tableBody.innerHTML = '';
 
-    if (historyCountEl) {
-      historyCountEl.textContent = `${records.length} catatan`;
-    }
+    if (countEl) countEl.textContent = `${list.length} catatan`;
 
-    if (records.length === 0) {
-      tableWrapperEl.classList.add('hidden');
-      emptyStateEl.classList.remove('hidden');
+    if (list.length === 0) {
+      tableWrap.classList.add('hidden');
+      emptyBox.classList.remove('hidden');
       return;
     }
 
-    emptyStateEl.classList.add('hidden');
-    tableWrapperEl.classList.remove('hidden');
+    emptyBox.classList.add('hidden');
+    tableWrap.classList.remove('hidden');
 
-    records.forEach((record) => {
+    list.forEach((item) => {
       const row = document.createElement('tr');
       row.className = 'transition-colors hover:bg-primary-light/35';
 
-      const dateCell = document.createElement('td');
-      dateCell.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
-      dateCell.textContent = formatDate(record.createdAt);
+      const dateTd = document.createElement('td');
+      dateTd.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
+      dateTd.textContent = formatDate(item.createdAt);
 
-      const bmiCell = document.createElement('td');
-      bmiCell.className = 'whitespace-nowrap px-4 py-3.5 font-heading font-bold text-primary-dark';
-      bmiCell.textContent = formatDecimal(record.bmi, 1);
+      const bmiTd = document.createElement('td');
+      bmiTd.className = 'whitespace-nowrap px-4 py-3.5 font-heading font-bold text-primary-dark';
+      bmiTd.textContent = formatNum(item.bmi, 1);
 
-      const categoryCell = document.createElement('td');
-      categoryCell.className = 'whitespace-nowrap px-4 py-3.5';
+      const catTd = document.createElement('td');
+      catTd.className = 'whitespace-nowrap px-4 py-3.5';
       const chip = document.createElement('span');
-      chip.className = getCategoryChipClass(record.category);
-      chip.textContent = record.category;
-      categoryCell.appendChild(chip);
+      chip.className = getChipClass(item.category);
+      chip.textContent = item.category;
+      catTd.appendChild(chip);
 
-      const caloriesCell = document.createElement('td');
-      caloriesCell.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
-      caloriesCell.textContent = `${formatDecimal(record.calories, 0)} kkal`;
+      const calTd = document.createElement('td');
+      calTd.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
+      calTd.textContent = `${formatNum(item.calories, 0)} kkal`;
 
-      const waterCell = document.createElement('td');
-      waterCell.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
-      const literDecimals = record.waterMl && record.waterMl % 100 !== 0 ? 2 : 1;
-      waterCell.textContent = `${formatDecimal(record.waterLiters, literDecimals)} liter`;
+      const waterTd = document.createElement('td');
+      waterTd.className = 'whitespace-nowrap px-4 py-3.5 text-ink';
+      const decimals = item.waterMl && item.waterMl % 100 !== 0 ? 2 : 1;
+      waterTd.textContent = `${formatNum(item.waterLiters, decimals)} liter`;
 
-      row.appendChild(dateCell);
-      row.appendChild(bmiCell);
-      row.appendChild(categoryCell);
-      row.appendChild(caloriesCell);
-      row.appendChild(waterCell);
-      tableBodyEl.appendChild(row);
+      row.appendChild(dateTd);
+      row.appendChild(bmiTd);
+      row.appendChild(catTd);
+      row.appendChild(calTd);
+      row.appendChild(waterTd);
+      tableBody.appendChild(row);
     });
   }
 
-  function updateView() {
-    const activeUser = storage.getUser();
-    showStatusMessage('');
+  function refreshView() {
+    const user = storage.getUser();
+    setStatus('');
 
-    if (!activeUser) {
+    if (!user) {
       authSection.classList.remove('hidden');
       historySection.classList.add('hidden');
       return;
@@ -146,92 +130,76 @@ document.addEventListener('DOMContentLoaded', () => {
 
     authSection.classList.add('hidden');
     historySection.classList.remove('hidden');
-    greetingEl.textContent = `Halo, ${activeUser.name}`;
-    userEmailEl.textContent = `Masuk sebagai ${activeUser.email}`;
-    renderRecordsTable();
+    greetingEl.textContent = `Halo, ${user.name}`;
+    userEmailEl.textContent = `Masuk sebagai ${user.email}`;
+    renderTable();
   }
 
-  function validateAuthForm() {
-    const rawName = nameInput.value.trim();
-    const rawEmail = emailInput.value.trim();
+  function checkAuth() {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
 
     let nameMsg = '';
-    if (!rawName) {
-      nameMsg = 'Nama lengkap wajib diisi.';
-    } else if (rawName.length < 2) {
-      nameMsg = 'Nama lengkap minimal terdiri dari 2 karakter.';
-    }
+    if (!name) nameMsg = 'Nama lengkap wajib diisi.';
+    else if (name.length < 2) nameMsg = 'Nama lengkap minimal terdiri dari 2 karakter.';
 
     let emailMsg = '';
-    if (!rawEmail) {
-      emailMsg = 'Alamat email wajib diisi.';
-    } else if (!EMAIL_PATTERN.test(rawEmail)) {
-      emailMsg = 'Format email tidak valid. Contoh: nama@email.com';
-    }
+    if (!email) emailMsg = 'Alamat email wajib diisi.';
+    else if (!EMAIL_REGEX.test(email)) emailMsg = 'Format email tidak valid. Contoh: nama@email.com';
 
-    setFieldError(nameInput, nameError, nameMsg);
-    setFieldError(emailInput, emailError, emailMsg);
+    setError(nameInput, nameErr, nameMsg);
+    setError(emailInput, emailErr, emailMsg);
 
-    if (nameMsg || emailMsg) {
-      return null;
-    }
-    return { name: rawName, email: rawEmail };
+    if (nameMsg || emailMsg) return null;
+    return { name, email };
   }
 
-  nameInput.addEventListener('input', () => setFieldError(nameInput, nameError, ''));
-  emailInput.addEventListener('input', () => setFieldError(emailInput, emailError, ''));
+  nameInput.addEventListener('input', () => setError(nameInput, nameErr, ''));
+  emailInput.addEventListener('input', () => setError(emailInput, emailErr, ''));
 
-  authForm.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const validUser = validateAuthForm();
-    if (!validUser) return;
+  authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const user = checkAuth();
+    if (!user) return;
 
-    const saved = storage.saveUser(validUser);
+    const saved = storage.saveUser(user);
     if (!saved) {
-      setFieldError(
+      setError(
         emailInput,
-        emailError,
+        emailErr,
         'Gagal menyimpan data akun di browser. Pastikan penyimpanan lokal tidak diblokir.'
       );
       return;
     }
 
     authForm.reset();
-    updateView();
+    refreshView();
     window.dispatchEvent(new Event('wellplate:authchange'));
   });
 
-  if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener('click', () => {
-      const records = storage.getRecords();
-      if (records.length === 0) {
-        showStatusMessage('Belum ada riwayat pemeriksaan untuk dihapus.');
-        return;
-      }
+  clearBtn?.addEventListener('click', () => {
+    if (storage.getRecords().length === 0) {
+      setStatus('Belum ada riwayat pemeriksaan untuk dihapus.');
+      return;
+    }
 
-      const confirmed = window.confirm('Yakin ingin menghapus seluruh riwayat pemeriksaan tersimpan?');
-      if (!confirmed) return;
+    if (!window.confirm('Yakin ingin menghapus seluruh riwayat pemeriksaan tersimpan?')) return;
 
-      const cleared = storage.clearRecords();
-      if (cleared) {
-        renderRecordsTable();
-        showStatusMessage('Seluruh riwayat pemeriksaan telah dihapus.');
-      } else {
-        showStatusMessage('Gagal menghapus riwayat dari penyimpanan browser.');
-      }
-    });
-  }
+    if (storage.clearRecords()) {
+      renderTable();
+      setStatus('Seluruh riwayat pemeriksaan telah dihapus.');
+    } else {
+      setStatus('Gagal menghapus riwayat dari penyimpanan browser.');
+    }
+  });
 
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      storage.logoutUser();
-      updateView();
-      window.dispatchEvent(new Event('wellplate:authchange'));
-    });
-  }
+  logoutBtn?.addEventListener('click', () => {
+    storage.logoutUser();
+    refreshView();
+    window.dispatchEvent(new Event('wellplate:authchange'));
+  });
 
-  // Dengarkan perubahan login/logout dari modal navbar agar tampilan langsung sinkron
-  window.addEventListener('wellplate:authchange', updateView);
+  window.addEventListener('wellplate:authchange', refreshView);
 
-  updateView();
+  refreshView();
 });

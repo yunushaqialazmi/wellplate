@@ -1,36 +1,33 @@
-// Logika pencarian, filter kategori, slider horizontal, dan modal baca artikel
 document.addEventListener('DOMContentLoaded', () => {
   const articles = Array.isArray(window.WELLPLATE_ARTICLES) ? window.WELLPLATE_ARTICLES : [];
 
   const searchInput = document.getElementById('article-search');
-  const categoryContainer = document.getElementById('category-filters');
-  const trackContainer = document.getElementById('articles-track');
-  const emptyContainer = document.getElementById('articles-empty');
-  const resetFilterBtn = document.getElementById('reset-filter-btn');
+  const categoryBox = document.getElementById('category-filters');
+  const track = document.getElementById('articles-track');
+  const emptyBox = document.getElementById('articles-empty');
+  const resetBtn = document.getElementById('reset-filter-btn');
   const countEl = document.getElementById('articles-count');
-  const sliderControlsEl = document.getElementById('slider-controls');
+  const controlsEl = document.getElementById('slider-controls');
   const prevBtn = document.getElementById('slider-prev');
   const nextBtn = document.getElementById('slider-next');
 
-  const FILTER_ACTIVE_CLASS =
+  const ACTIVE_BTN =
     'min-h-11 rounded-full bg-primary px-4 py-2 font-medium text-white transition focus:outline-none focus:ring-2 focus:ring-primary/30';
-  const FILTER_INACTIVE_CLASS =
+  const INACTIVE_BTN =
     'min-h-11 rounded-full border border-line bg-white px-4 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30';
 
-  let activeCategory = 'Semua';
-  let searchQuery = '';
-  let initialTargetId = null;
+  let currentCategory = 'Semua';
+  let keyword = '';
+  let targetId = null;
 
-  // Buat Modal Baca Artikel sekali saat halaman dimuat
-  function ensureReaderModal() {
+  function initModal() {
     if (document.getElementById('article-reader-modal')) return;
 
     const wrapper = document.createElement('div');
     wrapper.innerHTML = `
-      <div id="article-reader-modal" role="dialog" aria-modal="true" aria-labelledby="reader-title"
+      <div id="article-reader-modal" role="dialog" aria-modal="true"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/60 p-4 backdrop-blur-xs">
         <div class="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl">
-          <!-- Header Modal -->
           <div class="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
             <div class="flex flex-wrap items-center gap-2">
               <span id="reader-category" class="inline-block rounded-full bg-gradient-to-r from-primary via-primary-dark to-accent px-3.5 py-1 text-xs font-semibold text-white"></span>
@@ -44,7 +41,6 @@ document.addEventListener('DOMContentLoaded', () => {
             </button>
           </div>
 
-          <!-- Isi Artikel yang Bisa Di-scroll -->
           <div id="reader-scroll-area" class="overflow-y-auto px-6 py-6">
             <div id="reader-image-wrap" class="mb-5 hidden overflow-hidden rounded-2xl border border-line bg-surface">
               <img id="reader-image" src="" alt="" class="max-h-72 w-full object-cover" />
@@ -83,8 +79,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function openReaderModal(article) {
-    ensureReaderModal();
+  function openModal(item) {
+    initModal();
     const modal = document.getElementById('article-reader-modal');
     const scrollArea = document.getElementById('reader-scroll-area');
     const categoryEl = document.getElementById('reader-category');
@@ -97,34 +93,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const sourceBox = document.getElementById('reader-source-box');
     const sourceEl = document.getElementById('reader-source');
 
-    categoryEl.textContent = article.category;
-    readTimeEl.textContent = article.readTime ? `• ${article.readTime}` : '';
-    titleEl.textContent = article.title;
-    summaryEl.textContent = article.summary;
+    categoryEl.textContent = item.category;
+    readTimeEl.textContent = item.readTime ? `• ${item.readTime}` : '';
+    titleEl.textContent = item.title;
+    summaryEl.textContent = item.summary;
 
-    if (article.image) {
-      imgEl.src = article.image;
-      imgEl.alt = article.imageAlt || article.title;
+    if (item.image) {
+      imgEl.src = item.image;
+      imgEl.alt = item.imageAlt || item.title;
       imgWrap.classList.remove('hidden');
     } else {
       imgWrap.classList.add('hidden');
     }
 
     bodyEl.innerHTML = '';
-    const paragraphs = Array.isArray(article.content)
-      ? article.content
-      : String(article.content || '').split(/\n\s*\n/);
+    const paragraphs = Array.isArray(item.content)
+      ? item.content
+      : String(item.content || '').split(/\n\s*\n/);
 
     paragraphs.forEach((text) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
+      const cleanText = text.trim();
+      if (!cleanText) return;
       const p = document.createElement('p');
-      p.textContent = trimmed;
+      p.textContent = cleanText;
       bodyEl.appendChild(p);
     });
 
-    if (article.source) {
-      sourceEl.textContent = ` ${article.source}`;
+    if (item.source) {
+      sourceEl.textContent = ` ${item.source}`;
       sourceBox.classList.remove('hidden');
     } else {
       sourceBox.classList.add('hidden');
@@ -137,57 +133,56 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getCategories() {
-    const unique = [];
-    articles.forEach((article) => {
-      if (!unique.includes(article.category)) {
-        unique.push(article.category);
+    const list = [];
+    articles.forEach((item) => {
+      if (!list.includes(item.category)) {
+        list.push(item.category);
       }
     });
-    return ['Semua', ...unique];
+    return ['Semua', ...list];
   }
 
-  function renderCategoryButtons() {
-    if (!categoryContainer) return;
-    categoryContainer.innerHTML = '';
+  function renderFilters() {
+    if (!categoryBox) return;
+    categoryBox.innerHTML = '';
 
-    getCategories().forEach((category) => {
+    getCategories().forEach((cat) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isSelected = category === activeCategory;
-      btn.className = isSelected ? FILTER_ACTIVE_CLASS : FILTER_INACTIVE_CLASS;
-      btn.setAttribute('aria-pressed', String(isSelected));
-      btn.textContent = category;
+      const active = cat === currentCategory;
+      btn.className = active ? ACTIVE_BTN : INACTIVE_BTN;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.textContent = cat;
 
       btn.addEventListener('click', () => {
-        activeCategory = category;
-        renderCategoryButtons();
-        renderArticles();
+        currentCategory = cat;
+        renderFilters();
+        renderList();
       });
 
-      categoryContainer.appendChild(btn);
+      categoryBox.appendChild(btn);
     });
   }
 
-  function filterArticles() {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-    return articles.filter((article) => {
-      const matchesCategory = activeCategory === 'Semua' || article.category === activeCategory;
-      if (!matchesCategory) return false;
-      if (!normalizedQuery) return true;
+  function getFiltered() {
+    const query = keyword.trim().toLowerCase();
+    return articles.filter((item) => {
+      if (currentCategory !== 'Semua' && item.category !== currentCategory) return false;
+      if (!query) return true;
 
-      const contentText = Array.isArray(article.content) ? article.content.join(' ') : article.content;
-      const haystack = `${article.title} ${article.category} ${article.summary} ${contentText}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
+      const bodyText = Array.isArray(item.content) ? item.content.join(' ') : item.content;
+      const fullText = `${item.title} ${item.category} ${item.summary} ${bodyText}`.toLowerCase();
+      return fullText.includes(query);
     });
   }
 
-  function createIllustrationSlot(article) {
+  function createMedia(item) {
     const box = document.createElement('div');
-    if (article.image) {
+    if (item.image) {
       box.className = 'mb-4 h-44 overflow-hidden rounded-xl border border-line bg-surface';
       const img = document.createElement('img');
-      img.src = article.image;
-      img.alt = article.imageAlt || article.title;
+      img.src = item.image;
+      img.alt = item.imageAlt || item.title;
       img.className = 'h-full w-full object-cover transition duration-300 group-hover:scale-105';
       box.appendChild(img);
       return box;
@@ -202,167 +197,160 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const hint = document.createElement('p');
     hint.className = 'mt-0.5 text-xs text-muted';
-    hint.textContent = article.imageHint || 'assets/img/';
+    hint.textContent = item.imageHint || 'assets/img/';
 
     box.appendChild(label);
     box.appendChild(hint);
     return box;
   }
 
-  function createArticleCard(article) {
+  function createCard(item) {
     const card = document.createElement('article');
-    card.id = article.id;
+    card.id = item.id;
     card.className =
       'group flex w-72 shrink-0 snap-start flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-lg shadow-ink/5 transition hover:-translate-y-0.5 hover:shadow-xl sm:w-80 md:w-96';
 
-    const topSection = document.createElement('div');
-    topSection.appendChild(createIllustrationSlot(article));
+    const top = document.createElement('div');
+    top.appendChild(createMedia(item));
 
-    const metaRow = document.createElement('div');
-    metaRow.className = 'flex items-center justify-between gap-2';
+    const meta = document.createElement('div');
+    meta.className = 'flex items-center justify-between gap-2';
 
     const badge = document.createElement('span');
     badge.className =
       'inline-block rounded-full bg-gradient-to-r from-primary via-primary-dark to-accent px-3.5 py-1 text-xs font-semibold text-white';
-    badge.textContent = article.category;
-    metaRow.appendChild(badge);
+    badge.textContent = item.category;
+    meta.appendChild(badge);
 
-    if (article.readTime) {
-      const timeSpan = document.createElement('span');
-      timeSpan.className = 'text-xs text-muted';
-      timeSpan.textContent = article.readTime;
-      metaRow.appendChild(timeSpan);
+    if (item.readTime) {
+      const time = document.createElement('span');
+      time.className = 'text-xs text-muted';
+      time.textContent = item.readTime;
+      meta.appendChild(time);
     }
 
     const title = document.createElement('h3');
     title.className = 'mt-4 font-heading text-xl font-semibold text-ink';
-    title.textContent = article.title;
+    title.textContent = item.title;
 
     const summary = document.createElement('p');
     summary.className = 'mt-2 text-sm text-muted';
-    summary.textContent = article.summary;
+    summary.textContent = item.summary;
 
-    topSection.appendChild(metaRow);
-    topSection.appendChild(title);
-    topSection.appendChild(summary);
+    top.appendChild(meta);
+    top.appendChild(title);
+    top.appendChild(summary);
 
-    const actionWrapper = document.createElement('div');
-    actionWrapper.className = 'mt-5';
+    const footer = document.createElement('div');
+    footer.className = 'mt-5';
 
-    const readBtn = document.createElement('button');
-    readBtn.type = 'button';
-    readBtn.className =
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className =
       'inline-flex min-h-11 items-center rounded-full border border-primary px-6 py-2.5 font-heading text-sm font-semibold text-primary-dark transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30';
-    readBtn.textContent = 'Baca artikel';
+    btn.textContent = 'Baca artikel';
+    btn.addEventListener('click', () => openModal(item));
 
-    readBtn.addEventListener('click', () => openReaderModal(article));
-
-    actionWrapper.appendChild(readBtn);
-    card.appendChild(topSection);
-    card.appendChild(actionWrapper);
+    footer.appendChild(btn);
+    card.appendChild(top);
+    card.appendChild(footer);
 
     return card;
   }
 
-  function updateSliderButtons() {
-    if (!trackContainer || !prevBtn || !nextBtn) return;
-    const maxScroll = trackContainer.scrollWidth - trackContainer.clientWidth;
-    prevBtn.disabled = trackContainer.scrollLeft <= 4;
-    nextBtn.disabled = maxScroll <= 4 || trackContainer.scrollLeft >= maxScroll - 4;
+  function updateNavButtons() {
+    if (!track || !prevBtn || !nextBtn) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    prevBtn.disabled = track.scrollLeft <= 4;
+    nextBtn.disabled = maxScroll <= 4 || track.scrollLeft >= maxScroll - 4;
   }
 
-  function scrollSlider(direction) {
-    if (!trackContainer) return;
-    const firstCard = trackContainer.querySelector('article');
+  function slideBy(dir) {
+    if (!track) return;
+    const firstCard = track.querySelector('article');
     const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 320;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    trackContainer.scrollBy({
-      left: direction * step,
-      behavior: reducedMotion ? 'auto' : 'smooth',
+    const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({
+      left: dir * step,
+      behavior: noMotion ? 'auto' : 'smooth',
     });
   }
 
-  function renderArticles() {
-    if (!trackContainer || !emptyContainer) return;
-    const filtered = filterArticles();
-    trackContainer.innerHTML = '';
+  function renderList() {
+    if (!track || !emptyBox) return;
+    const list = getFiltered();
+    track.innerHTML = '';
 
-    if (filtered.length === 0) {
-      trackContainer.classList.add('hidden');
-      if (sliderControlsEl) sliderControlsEl.classList.add('hidden');
+    if (list.length === 0) {
+      track.classList.add('hidden');
+      controlsEl?.classList.add('hidden');
       if (countEl) countEl.textContent = '0 artikel ditemukan.';
-      emptyContainer.classList.remove('hidden');
+      emptyBox.classList.remove('hidden');
       return;
     }
 
-    emptyContainer.classList.add('hidden');
-    trackContainer.classList.remove('hidden');
-    if (sliderControlsEl) sliderControlsEl.classList.remove('hidden');
+    emptyBox.classList.add('hidden');
+    track.classList.remove('hidden');
+    controlsEl?.classList.remove('hidden');
     if (countEl) {
-      countEl.textContent = `Menampilkan ${filtered.length} artikel. Geser ke kanan atau kiri untuk membaca.`;
+      countEl.textContent = `Menampilkan ${list.length} artikel. Geser ke kanan atau kiri untuk membaca.`;
     }
 
-    filtered.forEach((article) => {
-      trackContainer.appendChild(createArticleCard(article));
+    list.forEach((item) => {
+      track.appendChild(createCard(item));
     });
 
-    trackContainer.scrollLeft = 0;
+    track.scrollLeft = 0;
 
-    if (initialTargetId) {
-      const targetArticle = articles.find((item) => item.id === initialTargetId);
-      const targetEl = document.getElementById(initialTargetId);
+    if (targetId) {
+      const targetItem = articles.find((item) => item.id === targetId);
+      const targetEl = document.getElementById(targetId);
       if (targetEl) {
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const noMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         targetEl.scrollIntoView({
           inline: 'start',
           block: 'nearest',
-          behavior: reducedMotion ? 'auto' : 'smooth',
+          behavior: noMotion ? 'auto' : 'smooth',
         });
       }
-      if (targetArticle) {
-        openReaderModal(targetArticle);
-      }
-      initialTargetId = null;
+      if (targetItem) openModal(targetItem);
+      targetId = null;
     }
 
-    window.requestAnimationFrame(updateSliderButtons);
+    window.requestAnimationFrame(updateNavButtons);
   }
 
-  function checkInitialArticleParam() {
+  function checkUrlParam() {
     const params = new URLSearchParams(window.location.search);
-    const targetId = params.get('id');
-    if (targetId && articles.some((item) => item.id === targetId)) {
-      initialTargetId = targetId;
+    const id = params.get('id');
+    if (id && articles.some((item) => item.id === id)) {
+      targetId = id;
     }
   }
 
-  if (searchInput) {
-    searchInput.addEventListener('input', (event) => {
-      searchQuery = event.target.value;
-      renderArticles();
-    });
+  searchInput?.addEventListener('input', (e) => {
+    keyword = e.target.value;
+    renderList();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    currentCategory = 'Semua';
+    keyword = '';
+    if (searchInput) searchInput.value = '';
+    renderFilters();
+    renderList();
+  });
+
+  prevBtn?.addEventListener('click', () => slideBy(-1));
+  nextBtn?.addEventListener('click', () => slideBy(1));
+
+  if (track) {
+    track.addEventListener('scroll', updateNavButtons);
+    window.addEventListener('resize', updateNavButtons);
   }
 
-  if (resetFilterBtn) {
-    resetFilterBtn.addEventListener('click', () => {
-      activeCategory = 'Semua';
-      searchQuery = '';
-      if (searchInput) searchInput.value = '';
-      renderCategoryButtons();
-      renderArticles();
-    });
-  }
-
-  if (prevBtn) prevBtn.addEventListener('click', () => scrollSlider(-1));
-  if (nextBtn) nextBtn.addEventListener('click', () => scrollSlider(1));
-
-  if (trackContainer) {
-    trackContainer.addEventListener('scroll', updateSliderButtons);
-    window.addEventListener('resize', updateSliderButtons);
-  }
-
-  ensureReaderModal();
-  checkInitialArticleParam();
-  renderCategoryButtons();
-  renderArticles();
+  initModal();
+  checkUrlParam();
+  renderFilters();
+  renderList();
 });
