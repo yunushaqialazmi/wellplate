@@ -1,4 +1,6 @@
+// bank data artikel edukasi gizi (dipakai di beranda & halaman artikel)
 window.WELLPLATE_ARTICLES = [
+  // 1. panduan porsi makan Isi Piringku
   {
     id: 'isi-piringku',
     category: 'Gizi Seimbang',
@@ -16,6 +18,8 @@ window.WELLPLATE_ARTICLES = [
       'Selain mengatur komposisi makanan di piring, pedoman ini juga menekankan kebiasaan mencuci tangan dengan sabun sebelum makan, minum air putih minimal 8 gelas sehari, membatasi konsumsi gula, garam, dan lemak, serta rutin beraktivitas fisik minimal 30 menit setiap hari.'
     ]
   },
+
+  // 2. cara baca BMI standar Asia-Pasifik
   {
     id: 'membaca-bmi',
     category: 'Berat Badan',
@@ -33,6 +37,8 @@ window.WELLPLATE_ARTICLES = [
       'Penyesuaian ambang batas ini didasarkan pada penelitian bahwa masyarakat Asia cenderung memiliki persentase lemak tubuh dan risiko gangguan metabolik yang lebih tinggi pada angka BMI yang lebih rendah dibandingkan populasi Eropa.'
     ]
   },
+
+  // 3. keterbatasan BMI & lingkar pinggang
   {
     id: 'komposisi-tubuh',
     category: 'Berat Badan',
@@ -50,6 +56,8 @@ window.WELLPLATE_ARTICLES = [
       'Oleh karena itu, hasil BMI sebaiknya dilengkapi dengan pengukuran lingkar pinggang. Batas aman lingkar pinggang untuk orang dewasa di Asia adalah di bawah 90 cm untuk laki-laki dan di bawah 80 cm untuk perempuan.'
     ]
   },
+
+  // 4. tanda dehidrasi & jadwal minum
   {
     id: 'kecukupan-air',
     category: 'Hidrasi',
@@ -67,6 +75,8 @@ window.WELLPLATE_ARTICLES = [
       'Agar target cairan harian tercapai tanpa terasa berat, biasakan minum satu hingga dua gelas air setelah bangun tidur, satu gelas sebelum setiap waktu makan utama, serta sediakan botol minum di meja kerja atau tas saat beraktivitas di luar ruangan.'
     ]
   },
+
+  // 5. batas konsumsi gula, garam, lemak harian
   {
     id: 'batas-ggl',
     category: 'Gizi Seimbang',
@@ -84,6 +94,8 @@ window.WELLPLATE_ARTICLES = [
       'Biasakan memeriksa tabel Informasi Nilai Gizi pada bagian belakang kemasan sebelum membeli produk makanan atau minuman. Perhatikan angka persentase Angka Kecukupan Gizi (AKG) serta jumlah takaran saji per kemasannya.'
     ]
   },
+
+  // 6. tips target olahraga 150 menit per minggu
   {
     id: 'aktivitas-fisik',
     category: 'Gaya Hidup',

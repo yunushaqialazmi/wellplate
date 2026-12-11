@@ -15,9 +15,11 @@
   </head>
 
   <body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
+    <!-- navbar diisi otomatis lewat layout.js -->
     <div id="navbar"></div>
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-5 pt-8">
+      <!-- header halaman kalkulator -->
       <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-6 text-white shadow-lg shadow-primary/15 md:px-8 md:py-7">
         <div class="relative z-10 max-w-2xl">
           <span class="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-xs font-semibold tracking-wide text-white">
@@ -35,7 +37,7 @@
       </section>
 
       <section class="mt-8 grid items-start gap-5 md:grid-cols-2">
-        <!-- Form Data Diri -->
+        <!-- form input data diri -->
         <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
           <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
           <div class="p-6">
@@ -135,12 +137,13 @@
           </div>
         </div>
 
-        <!-- Hasil Pemeriksaan -->
+        <!-- kartu hasil pemeriksaan & tab navigasi -->
         <div id="result-card" class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
           <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
           <div class="p-6">
             <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">Hasil pemeriksaan</h2>
 
+            <!-- tombol pindah tab (BMI, Kalori, Air) -->
             <div role="tablist" class="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
@@ -178,6 +181,7 @@
             </div>
 
             <div class="mt-6">
+              <!-- tampilan awal sebelum data dihitung -->
               <div id="result-empty" class="rounded-2xl border border-primary/15 bg-gradient-to-br from-primary-light/70 via-surface to-accent/10 p-6 text-sm text-muted">
                 <p class="font-heading text-lg font-semibold text-ink">Belum ada data yang dihitung</p>
                 <p class="mt-2">
@@ -187,8 +191,9 @@
                 </p>
               </div>
 
+              <!-- kontainer hasil perhitungan (muncul setelah submit) -->
               <div id="result-content" class="hidden space-y-6">
-                <!-- Panel BMI -->
+                <!-- panel hasil BMI & skala Asia-Pasifik -->
                 <div id="panel-bmi" role="tabpanel" class="space-y-5">
                   <div id="bmi-summary-box" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface/80 p-5 transition-colors">
                     <div>
@@ -247,7 +252,7 @@
                   </div>
                 </div>
 
-                <!-- Panel Kalori -->
+                <!-- panel hasil kalori (BMR, TDEE, & tabel target) -->
                 <div id="panel-kalori" role="tabpanel" class="hidden space-y-5">
                   <div class="grid gap-5 md:grid-cols-2">
                     <div class="rounded-2xl border border-line bg-surface p-4">
@@ -297,7 +302,7 @@
                   </div>
                 </div>
 
-                <!-- Panel Air -->
+                <!-- panel kebutuhan air harian -->
                 <div id="panel-air" role="tabpanel" class="hidden space-y-5">
                   <div class="rounded-2xl border border-line bg-surface p-5">
                     <p class="text-sm text-muted">Anjuran kebutuhan air minum harian</p>
@@ -314,6 +319,7 @@
                   </div>
                 </div>
 
+                <!-- tombol simpan hasil ke localStorage (riwayat) -->
                 <div class="space-y-3 border-t border-line pt-5">
                   <button
                     type="button"
@@ -339,8 +345,10 @@
       </section>
     </main>
 
+    <!-- footer diisi otomatis lewat layout.js -->
     <div id="footer"></div>
 
+    <!-- script utama kalkulator & penyimpanan lokal -->
     <script src="js/storage.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/data.js"></script>

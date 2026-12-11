@@ -15,9 +15,11 @@
   </head>
 
   <body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
+    <!-- navbar diisi otomatis lewat layout.js -->
     <div id="navbar"></div>
 
     <main class="mx-auto w-full max-w-6xl flex-1 px-5 pt-8">
+      <!-- header halaman riwayat -->
       <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent px-6 py-6 text-white shadow-lg shadow-primary/15 md:px-8 md:py-7">
         <div class="relative z-10 max-w-2xl">
           <span class="inline-block rounded-full border border-white/25 bg-white/15 px-3 py-0.5 text-xs font-semibold tracking-wide text-white">
@@ -33,7 +35,7 @@
         <div class="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl"></div>
       </section>
 
-      <!-- Form Login / Daftar -->
+      <!-- form masuk/daftar (tampil kalau belum login) -->
       <section id="auth-section" class="mx-auto mt-8 max-w-xl">
         <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
           <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
@@ -85,7 +87,7 @@
         </div>
       </section>
 
-      <!-- Halaman Riwayat -->
+      <!-- tampilan profil & tabel riwayat (tampil setelah login) -->
       <section id="history-section" class="mt-8 hidden space-y-6">
         <div class="overflow-hidden rounded-2xl border border-line bg-white shadow-lg shadow-ink/5">
           <div class="h-1.5 w-full bg-gradient-to-r from-primary via-primary-dark to-accent"></div>
@@ -142,6 +144,7 @@
             </span>
           </div>
 
+          <!-- tabel catatan pemeriksaan tersimpan (diisi lewat riwayat.js) -->
           <div id="history-table-wrapper" class="mt-4 hidden overflow-x-auto rounded-2xl border border-line">
             <table class="w-full text-left text-sm">
               <thead class="border-b border-line bg-gradient-to-r from-primary via-primary-dark to-accent text-white">
@@ -157,6 +160,7 @@
             </table>
           </div>
 
+          <!-- tampilan kosong kalau akun belum punya catatan -->
           <div id="history-empty" class="mt-4 hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary-light/60 via-surface to-accent/10 p-8 text-center">
             <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-primary shadow-sm">
               <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -188,8 +192,10 @@
       </section>
     </main>
 
+    <!-- footer diisi otomatis lewat layout.js -->
     <div id="footer"></div>
 
+    <!-- script penyimpanan lokal, layout global, & logika riwayat -->
     <script src="js/storage.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/riwayat.js"></script>

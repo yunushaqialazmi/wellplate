@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // inisialisasi modul penyimpanan & elemen DOM halaman riwayat
   const storage = window.WellPlateStorage;
   if (!storage) return;
 
@@ -24,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const CHIP_CLASS =
     'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold before:h-1.5 before:w-1.5 before:rounded-full';
 
+  // tentukan warna badge kategori BMI
   function getChipClass(label) {
     const key = String(label).trim().toLowerCase();
     if (key === 'kurus') return `${CHIP_CLASS} border-sky-200 bg-sky-50 text-sky-800 before:bg-sky-500`;
@@ -32,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${CHIP_CLASS} border-amber-200 bg-amber-50 text-amber-800 before:bg-amber-500`;
   }
 
+  // format angka ke standar lokal Indonesia
   function formatNum(value, decimals) {
     return Number(value).toLocaleString('id-ID', {
       minimumFractionDigits: decimals,
@@ -39,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // ubah tanggal ISO ke format ringkas (contoh: 11 Des 2026)
   function formatDate(iso) {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) return '-';
@@ -49,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // tampilkan atau sembunyikan pesan error input
   function setError(input, errEl, message) {
     if (!input || !errEl) return;
     errEl.textContent = message;
@@ -60,12 +65,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // tampilkan pesan status pada panel riwayat
   function setStatus(message) {
     if (!statusEl) return;
     statusEl.textContent = message;
     statusEl.classList.toggle('hidden', !message);
   }
 
+  // render daftar catatan pemeriksaan tersimpan ke tabel
   function renderTable() {
     const list = storage.getRecords();
     tableBody.innerHTML = '';
@@ -118,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // atur tampilan antara form masuk atau daftar riwayat sesuai status akun
   function refreshView() {
     const user = storage.getUser();
     setStatus('');
@@ -135,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTable();
   }
 
+  // validasi input nama & email pada form masuk/daftar
   function checkAuth() {
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
@@ -154,6 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return { name, email };
   }
 
+  // bersihkan error saat mengetik & proses submit form akun
   nameInput.addEventListener('input', () => setError(nameInput, nameErr, ''));
   emailInput.addEventListener('input', () => setError(emailInput, emailErr, ''));
 
@@ -177,6 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.dispatchEvent(new Event('wellplate:authchange'));
   });
 
+  // aksi hapus riwayat, keluar akun, & sinkronisasi perubahan sesi
   clearBtn?.addEventListener('click', () => {
     if (storage.getRecords().length === 0) {
       setStatus('Belum ada riwayat pemeriksaan untuk dihapus.');
@@ -201,5 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('wellplate:authchange', refreshView);
 
+  // muat tampilan awal saat halaman dibuka
   refreshView();
 });

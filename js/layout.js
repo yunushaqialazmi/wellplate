@@ -1,4 +1,5 @@
 (() => {
+  // konfigurasi item navigasi & pola validasi email
   const NAV_ITEMS = [
     { label: 'Beranda', href: 'index.html' },
     { label: 'Kalkulator', href: 'kalkulator.html' },
@@ -9,19 +10,23 @@
 
   const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+  // deteksi nama file halaman yang sedang dibuka
   function currentPage() {
     const file = window.location.pathname.split('/').pop();
     return file && file.endsWith('.html') ? file : 'index.html';
   }
 
+  // ambil data user yang sedang masuk dari storage
   function getUser() {
     return window.WellPlateStorage?.getUser?.() || null;
   }
 
+  // tentukan apakah navbar perlu tampilan solid (putih) atau transparan
   function isSolid(page) {
     return page !== 'index.html' || window.scrollY > 20;
   }
 
+  // bangun struktur navbar desktop & menu seluler
   function buildNavbar(container, page) {
     const desktopLinks = NAV_ITEMS.map((item) => {
       const active = item.href === page;
@@ -73,6 +78,7 @@
       </header>
     `;
 
+    // toggle buka-tutup drawer menu mobile
     const toggleBtn = container.querySelector('#nav-toggle');
     const mobileMenu = container.querySelector('#mobile-menu');
     const iconOpen = container.querySelector('#nav-icon-open');
@@ -86,6 +92,7 @@
     });
   }
 
+  // tampilkan tombol masuk/daftar atau lencana profil user di navbar
   function updateAuthUI(page) {
     const user = getUser();
     const desktopSlot = document.getElementById('nav-auth-desktop');
@@ -152,6 +159,7 @@
     styleNavbar(page);
   }
 
+  // sesuaikan warna navbar (transparan di atas hero beranda, solid saat discroll)
   function styleNavbar(page) {
     const solid = isSolid(page);
     const header = document.getElementById('main-header');
@@ -220,6 +228,7 @@
     }
   }
 
+  // buat popup modal masuk/daftar akun dari navbar
   function buildModal(page) {
     if (document.getElementById('auth-modal')) return;
 
@@ -284,6 +293,7 @@
       if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
     });
 
+    // validasi input dan simpan sesi login user
     form?.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = nameInput.value.trim();
@@ -317,6 +327,7 @@
     });
   }
 
+  // buka atau tutup modal login/daftar
   function toggleModal(open) {
     const modal = document.getElementById('auth-modal');
     if (!modal) return;
@@ -325,6 +336,7 @@
     if (open) document.getElementById('nav-login-name')?.focus();
   }
 
+  // bangun struktur banner CTA & footer global di bagian bawah halaman
   function buildFooter(container) {
     container.innerHTML = `
       <footer class="mt-24 overflow-x-clip text-white">
@@ -458,6 +470,7 @@
     `;
   }
 
+  // animasi muncul bertahap (scroll reveal) untuk section & kartu
   function setupReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -513,6 +526,7 @@
 
     observeItems();
 
+    // pantau elemen baru yang dirender dinamis lewat JS
     const mainEl = document.querySelector('main');
     if (mainEl) {
       const watcher = new MutationObserver(observeItems);
@@ -520,6 +534,7 @@
     }
   }
 
+  // inisialisasi navbar, footer, & animasi saat halaman siap
   document.addEventListener('DOMContentLoaded', () => {
     const page = currentPage();
     const navbarBox = document.getElementById('navbar');

@@ -15,10 +15,11 @@
   </head>
 
   <body class="flex min-h-screen flex-col bg-surface font-body text-base leading-relaxed text-ink">
+    <!-- navbar diisi otomatis lewat layout.js -->
     <div id="navbar"></div>
 
     <main class="flex-1">
-      <!-- Hero -->
+      <!-- hero & 5 tombol pintasan fitur -->
       <section class="relative w-full overflow-hidden bg-gradient-to-r from-primary to-primary-dark text-white">
         <div class="mx-auto max-w-6xl px-5 pt-28 pb-4 md:pt-32 md:pb-16">
           <div class="relative z-10 text-center md:w-7/12 md:text-left lg:w-3/5">
@@ -115,7 +116,7 @@
       </section>
 
       <div class="mx-auto w-full max-w-6xl px-5">
-        <!-- Cara Kerja -->
+        <!-- 3 langkah cara kerja -->
         <section class="mt-16">
           <div class="max-w-2xl">
             <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">
@@ -169,7 +170,7 @@
           </div>
         </section>
 
-        <!-- Artikel Terbaru -->
+        <!-- preview 3 artikel terbaru (diisi dinamis lewat JS) -->
         <section class="mt-16">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="max-w-2xl">
@@ -192,7 +193,7 @@
           <div id="home-articles" class="mt-6 grid gap-5 md:grid-cols-3"></div>
         </section>
 
-        <!-- Banner Ajakan -->
+        <!-- banner ajakan cek gizi -->
         <section class="mt-16">
           <div class="rounded-3xl bg-gradient-to-r from-primary via-primary-dark to-accent p-8 text-white">
             <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
@@ -218,7 +219,7 @@
           </div>
         </section>
 
-        <!-- FAQ -->
+        <!-- FAQ akordeon -->
         <section class="mt-16">
           <div class="max-w-2xl">
             <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">
@@ -280,7 +281,7 @@
           </div>
         </section>
 
-        <!-- Tentang & Kontak -->
+        <!-- tentang aplikasi, acuan rumus, & form kontak -->
         <section id="tentang" class="mt-16">
           <div class="max-w-2xl">
             <h2 class="font-heading text-2xl font-semibold text-ink md:text-3xl">
@@ -429,13 +430,16 @@
       </div>
     </main>
 
+    <!-- footer diisi otomatis lewat layout.js -->
     <div id="footer"></div>
 
+    <!-- urutan script: storage wajib di atas layout supaya status login langsung kebaca -->
     <script src="js/storage.js"></script>
     <script src="js/layout.js"></script>
     <script src="js/data.js"></script>
     <script>
       document.addEventListener("DOMContentLoaded", () => {
+        // ambil 3 artikel pertama untuk ditampilkan di beranda
         const articleList = document.getElementById("home-articles");
         const articles = Array.isArray(window.WELLPLATE_ARTICLES)
           ? window.WELLPLATE_ARTICLES.slice(0, 3)
@@ -474,6 +478,7 @@
             .join("");
         }
 
+        // validasi & submit formulir kontak
         const form = document.getElementById("contact-form");
         const nameInput = document.getElementById("contact-name");
         const emailInput = document.getElementById("contact-email");

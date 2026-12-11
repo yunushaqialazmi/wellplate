@@ -1,3 +1,4 @@
+// definisi palet warna utama WellPlate
 const colors = {
   primary: { DEFAULT: '#0A7EA4', dark: '#0A6C8F', light: '#E6F4F9' },
   accent: '#16B38A',
@@ -9,6 +10,7 @@ const colors = {
   line: '#DCE8EF',
 };
 
+// konfigurasi tema kustom Tailwind (warna & font)
 tailwind.config = {
   theme: {
     extend: {
@@ -21,6 +23,7 @@ tailwind.config = {
   },
 };
 
+// ekspos variabel warna ke :root agar bisa dipakai di CSS inline
 (() => {
   const root = document.documentElement;
   if (!root) return;

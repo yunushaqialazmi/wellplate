@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // batas aman input & faktor aktivitas
   const LIMITS = {
     age: { min: 18, max: 100, label: 'Usia', unit: 'tahun' },
     height: { min: 120, max: 220, label: 'Tinggi badan', unit: 'cm' },
@@ -7,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const ACTIVITIES = [1.2, 1.375, 1.55, 1.725];
 
+  // saran gizi default per kategori BMI
   const ADVICE_TEXT = {
     kurus:
       'Tingkatkan asupan energi secara bertahap dengan makanan padat gizi seperti nasi atau sumber karbohidrat utuh, lauk berprotein (telur, ikan, ayam, tahu, tempe), serta tambahan camilan sehat di antara jam makan.',
@@ -24,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'min-h-11 rounded-full border border-line bg-white px-4 py-2 font-medium text-ink transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary/30';
   const CHIP_CLASS = 'inline-block rounded-full px-3.5 py-1 font-semibold text-ink';
 
+  // ambil referensi elemen form, tab, & panel hasil
   const form = document.getElementById('calculator-form');
   const ageInput = document.getElementById('input-age');
   const genderSelect = document.getElementById('input-gender');
@@ -78,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentResult = null;
 
+  // format angka ke standar Indonesia (koma desimal)
   function formatNum(value, decimals = 0) {
     return value.toLocaleString('id-ID', {
       minimumFractionDigits: decimals,
@@ -85,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // tampilkan atau sembunyikan pesan error input
   function setError(input, errorEl, message) {
     if (!input || !errorEl) return;
     errorEl.textContent = message;
@@ -96,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // validasi satu field angka (wajib isi, tipe, & rentang min-max)
   function checkNumber(raw, config, isInt) {
     const text = raw.trim();
     if (text === '') {
@@ -117,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return { valid: true, value: num, message: '' };
   }
 
+  // cek semua input form sebelum dihitung
   function validateInputs() {
     const ageCheck = checkNumber(ageInput.value, LIMITS.age, true);
     const heightCheck = checkNumber(heightInput.value, LIMITS.height, false);
@@ -152,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  // klasifikasi BMI standar WHO Asia-Pasifik
   function getCategory(bmi) {
     if (bmi < 18.5) return { key: 'kurus', label: 'Kurus', chipBg: 'bg-warn' };
     if (bmi < 23) return { key: 'normal', label: 'Normal', chipBg: 'bg-accent/40' };
@@ -159,6 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return { key: 'obesitas', label: 'Obesitas', chipBg: 'bg-danger/40' };
   }
 
+  // ambil teks saran gizi sesuai kategori BMI
   function getAdvice(key) {
     if (window.WELLPLATE_ADVICE && window.WELLPLATE_ADVICE[key]) {
       return window.WELLPLATE_ADVICE[key];
@@ -166,6 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return ADVICE_TEXT[key] || '';
   }
 
+  // hitung BMI, berat ideal, BMR (Mifflin-St Jeor), TDEE, & air
   function calculate(data) {
     const heightM = data.heightCm / 100;
     const heightSq = heightM * heightM;
@@ -210,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  // tampilkan semua angka & status hasil ke kartu kanan
   function showResults(res) {
     bmiValueEl.textContent = formatNum(res.bmi, 1);
     bmiChipEl.textContent = res.category.label;
@@ -258,6 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveFeedbackEl.textContent = '';
   }
 
+  // ganti tab aktif (BMI, Kalori, atau Air)
   function switchTab(tabKey) {
     const activeKey = Object.prototype.hasOwnProperty.call(panels, tabKey) ? tabKey : 'bmi';
 
@@ -272,6 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // tampilkan kotak pesan status simpan riwayat
   function showFeedback(html, isError) {
     saveFeedbackEl.innerHTML = html;
     saveFeedbackEl.classList.remove('hidden', 'border-line', 'border-danger', 'bg-surface', 'bg-primary-light');
@@ -279,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
     saveFeedbackEl.classList.add(isError ? 'bg-surface' : 'bg-primary-light');
   }
 
+  // simpan hasil pemeriksaan ke localStorage kalau user sudah login
   function saveResult() {
     if (!currentResult) return;
 
@@ -316,11 +330,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // buka tab otomatis kalau ada ?tab= di URL (dari tombol hero beranda)
   function checkTabParam() {
     const tab = new URLSearchParams(window.location.search).get('tab');
     if (tab) switchTab(tab.toLowerCase());
   }
 
+  // pasang klik & navigasi tombol panah pada tab hasil
   tabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 
@@ -339,6 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // bersihkan pesan error saat user mengubah isi form
   [
     [ageInput, errorEls.age],
     [heightInput, errorEls.height],
@@ -354,6 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
     select.addEventListener('change', () => setError(select, errEl, ''));
   });
 
+  // proses form saat tombol hitung ditekan
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const validData = validateInputs();

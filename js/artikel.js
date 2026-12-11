@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // ambil data artikel & elemen halaman
   const articles = Array.isArray(window.WELLPLATE_ARTICLES) ? window.WELLPLATE_ARTICLES : [];
 
   const searchInput = document.getElementById('article-search');
@@ -20,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let keyword = '';
   let targetId = null;
 
+  // buat modal popup baca artikel
   function initModal() {
     if (document.getElementById('article-reader-modal')) return;
 
@@ -79,6 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // tampilkan isi artikel ke modal
   function openModal(item) {
     initModal();
     const modal = document.getElementById('article-reader-modal');
@@ -132,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (scrollArea) scrollArea.scrollTop = 0;
   }
 
+  // ambil daftar kategori unik
   function getCategories() {
     const list = [];
     articles.forEach((item) => {
@@ -142,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return ['Semua', ...list];
   }
 
+  // render tombol filter kategori
   function renderFilters() {
     if (!categoryBox) return;
     categoryBox.innerHTML = '';
@@ -164,6 +169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // filter artikel sesuai kategori & kata kunci
   function getFiltered() {
     const query = keyword.trim().toLowerCase();
     return articles.filter((item) => {
@@ -176,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // buat thumbnail atau placeholder gambar
   function createMedia(item) {
     const box = document.createElement('div');
     if (item.image) {
@@ -204,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return box;
   }
 
+  // buat kartu artikel untuk slider
   function createCard(item) {
     const card = document.createElement('article');
     card.id = item.id;
@@ -258,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return card;
   }
 
+  // atur status tombol panah kiri/kanan
   function updateNavButtons() {
     if (!track || !prevBtn || !nextBtn) return;
     const maxScroll = track.scrollWidth - track.clientWidth;
@@ -265,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     nextBtn.disabled = maxScroll <= 4 || track.scrollLeft >= maxScroll - 4;
   }
 
+  // geser slider per satu kartu
   function slideBy(dir) {
     if (!track) return;
     const firstCard = track.querySelector('article');
@@ -276,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // render daftar kartu & buka otomatis kalau ada ?id=
   function renderList() {
     if (!track || !emptyBox) return;
     const list = getFiltered();
@@ -320,6 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.requestAnimationFrame(updateNavButtons);
   }
 
+  // cek parameter ?id= dari URL
   function checkUrlParam() {
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
@@ -328,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // event listener pencarian, reset, & slider
   searchInput?.addEventListener('input', (e) => {
     keyword = e.target.value;
     renderList();
@@ -349,6 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', updateNavButtons);
   }
 
+  // jalankan saat halaman siap
   initModal();
   checkUrlParam();
   renderFilters();
